@@ -98,6 +98,8 @@ window.HANYU_UI = (function () {
 
     const now = Date.now();
     const allVocab = window.HANYU_STORE.getAllVocab();
+    const vBadge = document.getElementById("vocabNavBadge");
+    if (vBadge) vBadge.textContent = String(allVocab.length);
     const dueCount = allVocab.filter((w) => !st.srs[w.id] || st.srs[w.id].nextReview <= now).length;
     const dBadge = document.getElementById("dueNavBadge");
     if (dBadge) {
@@ -173,6 +175,7 @@ window.HANYU_UI = (function () {
           <button class="btn btn-primary" id="heroStartHsk1">${HB(1)} Học Giáo án HSK 1</button>
           <button class="btn btn-outline" id="heroStartHsk2">${HB(2)} Giáo án HSK 2</button>
           <button class="btn btn-outline" id="heroStartHsk3">${HB(3)} Giáo án HSK 3</button>
+          <button class="btn btn-soft" id="dashGoVocab">${I("bookOpen", 15)} Kho từ minh họa (${allVocab.length})</button>
           <button class="btn btn-soft" id="dashGoFoundations">${I("music", 15)} Nhập môn Pinyin</button>
         </div>
       </section>
@@ -346,9 +349,10 @@ window.HANYU_UI = (function () {
       <!-- 3. TRA CỨU NHANH KHO TỪ VỰNG -->
       <div class="card">
         <div class="card-header" style="flex-wrap:wrap;">
-          <h3 class="card-title title-with-ico">${I("search", 17)} Kho từ vựng tích hợp (<span id="dictCountLabel">${filteredVocab.length}</span> từ)</h3>
+          <h3 class="card-title title-with-ico">${I("bookOpen", 17)} Kho từ vựng tích hợp (<span id="dictCountLabel">${filteredVocab.length}</span> từ)</h3>
           <div class="btn-row">
-            <input type="text" id="dictSearchInput" class="input" style="width:230px; padding:7px 11px; font-size:13px;" placeholder="Tìm Hán tự, Pinyin hoặc nghĩa..." value="${esc(dictSearch)}" />
+            <button class="btn btn-primary btn-sm" id="btnOpenVocabGallery">Xem thẻ hình ảnh & ví dụ →</button>
+            <input type="text" id="dictSearchInput" class="input" style="width:210px; padding:7px 11px; font-size:13px;" placeholder="Tìm Hán tự, Pinyin hoặc nghĩa..." value="${esc(dictSearch)}" />
             <select id="dictLevelSelect" class="input" style="width:auto; padding:7px 10px; font-size:13px;">
               <option value="ALL" ${dictLevel === "ALL" ? "selected" : ""}>Tất cả cấp độ</option>
               <option value="HSK0" ${dictLevel === "HSK0" ? "selected" : ""}>Nhập môn</option>
@@ -359,7 +363,7 @@ window.HANYU_UI = (function () {
             </select>
           </div>
         </div>
-        <div id="dictListContainer" style="max-height:340px; overflow-y:auto;"></div>
+        <div id="dictListContainer" style="max-height:360px; overflow-y:auto;"></div>
       </div>
     `;
 
@@ -386,7 +390,8 @@ window.HANYU_UI = (function () {
                 const hv = window.HANYU_HANZII ? window.HANYU_HANZII.getHanViet(w.hanzi) : "";
                 return `
               <div class="vocab-row">
-                <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
+                <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+                  ${window.HANYU_ILLUST ? `<div style="flex-shrink:0;">${window.HANYU_ILLUST.renderSvg(w, "illust-mini")}</div>` : ""}
                   <div class="vocab-hanzi" lang="zh-Hans">${esc(w.hanzi)}</div>
                   <div>
                     <div>${py(w.pinyin)} ${hv ? `<span class="dict-hv-mini">[${esc(hv)}]</span>` : ""} · <strong>${esc(w.meaning)}</strong> <span class="badge">${esc(w.level)}</span></div>
@@ -419,7 +424,12 @@ window.HANYU_UI = (function () {
     container.querySelector("#heroStartHsk1").addEventListener("click", () => navigate("hsk1"));
     container.querySelector("#heroStartHsk2").addEventListener("click", () => navigate("hsk2"));
     container.querySelector("#heroStartHsk3").addEventListener("click", () => navigate("hsk3"));
+    container.querySelector("#dashGoVocab").addEventListener("click", () => navigate("vocab"));
     container.querySelector("#dashGoFoundations").addEventListener("click", () => navigate("foundations"));
+    container.querySelector("#btnOpenVocabGallery").addEventListener("click", () => {
+      if (window.HANYU_VOCAB_VIEW) window.HANYU_VOCAB_VIEW.setFilter(dictLevel, "ALL");
+      navigate("vocab");
+    });
 
     const qdInput = container.querySelector("#dashQuickDictInput");
     const runQuickDict = () => {
@@ -478,11 +488,12 @@ window.HANYU_UI = (function () {
     const py = (p) => window.HANYU_DATA.colorizePinyinHtml(p, toneOn);
     const firstHan = (word.hanzi.match(/[\u4e00-\u9fff]/) || [""])[0];
 
-    const hv = window.HANYU_HANZII ? window.HANYU_HANZII.getHanViet(word.hanzi) : "";
+    const hv = word.hv || (window.HANYU_HANZII ? window.HANYU_HANZII.getHanViet(word.hanzi) : "");
     title.textContent = `${word.hanzi} · ${word.level || "Từ vựng"}`;
     body.innerHTML = `
       <div style="text-align:center; margin-bottom:14px;">
-        <div lang="zh-Hans" style="font-family:var(--font-zh); font-size:58px; line-height:1.15; color:var(--accent);">${esc(word.hanzi)}</div>
+        ${window.HANYU_ILLUST ? `<div style="display:flex; justify-content:center; margin-bottom:10px;">${window.HANYU_ILLUST.renderSvg(word, "illust-modal")}</div>` : ""}
+        <div lang="zh-Hans" style="font-family:var(--font-zh); font-size:52px; line-height:1.15; color:var(--accent);">${esc(word.hanzi)}</div>
         <div style="font-size:21px; margin-top:4px;">${py(word.pinyin)} ${hv ? `<span class="dict-hv-badge" style="vertical-align:middle;">${esc(hv)}</span>` : ""}</div>
         <div style="font-size:18px; font-weight:800; margin-top:4px;">${esc(word.meaning)}</div>
         <div class="btn-row" style="justify-content:center; margin-top:10px;">
@@ -589,6 +600,8 @@ window.HANYU_UI = (function () {
       window.HANYU_SYLLABUS_VIEW.renderCourse(container, "HSK2");
     } else if (viewName === "hsk3") {
       window.HANYU_SYLLABUS_VIEW.renderCourse(container, "HSK3");
+    } else if (viewName === "vocab") {
+      window.HANYU_VOCAB_VIEW.render(container);
     } else if (viewName === "dictionary") {
       window.HANYU_DICT.render(container);
     } else if (viewName === "speaking") {

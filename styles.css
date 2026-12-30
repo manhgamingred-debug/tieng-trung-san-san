@@ -1516,7 +1516,7 @@ button, input, select, textarea {
 .flashcard-inner {
   position: relative;
   width: 100%;
-  min-height: 410px;
+  min-height: 432px;
   transform-style: preserve-3d;
   transition: transform 0.45s cubic-bezier(0.22, 0.85, 0.35, 1);
   cursor: pointer;
@@ -1989,6 +1989,298 @@ button, input, select, textarea {
 .hm-cell.hm-2 { background: color-mix(in srgb, var(--jade) 62%, var(--surface)); border-color: var(--jade); }
 .hm-cell.hm-3 { background: var(--jade); border-color: var(--jade); }
 .hm-cell.hm-today { box-shadow: 0 0 0 1.5px var(--accent); }
+
+/* ==========================================================================
+   KHO TỪ VỰNG MINH HỌA & HÌNH ẢNH VECTOR SVG
+   ========================================================================== */
+.vocab-illust-box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 12px;
+  line-height: 0;
+}
+.vocab-illust-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.illust-card-banner {
+  width: 100%;
+  height: 132px;
+  border-radius: 0;
+}
+.illust-card-banner .vocab-illust-svg {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.illust-dict {
+  width: 118px;
+  height: 86px;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  flex-shrink: 0;
+}
+.dict-head-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+.dict-illust-trigger {
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.16s ease;
+}
+.dict-illust-trigger:hover { transform: scale(1.03); }
+
+.illust-fc {
+  width: 112px;
+  height: 82px;
+  border: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.fc-back-hero {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin: 6px 0;
+  width: 100%;
+}
+.illust-modal {
+  width: 140px;
+  height: 102px;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+}
+.illust-quiz {
+  width: 128px;
+  height: 94px;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+}
+.illust-thumb {
+  width: 78px;
+  height: 58px;
+  border: 1px solid var(--border);
+}
+.illust-mini {
+  width: 52px;
+  height: 38px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.vocab-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.vocab-card-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.vocab-visual-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+}
+.vocab-visual-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--navy);
+}
+
+.vocab-card-media {
+  position: relative;
+  cursor: pointer;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  overflow: hidden;
+}
+.vocab-media-lvl {
+  position: absolute;
+  top: 9px;
+  left: 9px;
+  z-index: 2;
+  backdrop-filter: blur(6px);
+}
+.vocab-media-pos {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  z-index: 2;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-muted);
+  background: rgba(255, 255, 255, 0.88);
+  padding: 2px 8px;
+  border-radius: 99px;
+  border: 1px solid var(--border);
+}
+[data-theme="dark"] .vocab-media-pos {
+  background: rgba(23, 28, 39, 0.86);
+}
+.vocab-media-audio {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  z-index: 2;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--navy);
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+}
+.vocab-media-audio:hover {
+  background: var(--navy);
+  color: #FFFFFF;
+}
+
+.vocab-card-body {
+  padding: 13px 14px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  flex: 1;
+}
+.vocab-card-hanzi {
+  font-family: var(--font-zh);
+  font-size: 32px;
+  line-height: 1.15;
+  color: var(--accent);
+  font-variant-east-asian: simplified;
+}
+.vocab-card-py-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+  margin-top: 2px;
+}
+.vocab-card-meaning {
+  font-size: 15.5px;
+  font-weight: 800;
+  color: var(--text);
+  margin-top: 2px;
+}
+
+.vocab-card-example {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 10px;
+  cursor: pointer;
+  transition: border-color 0.14s ease;
+}
+.vocab-card-example:hover {
+  border-color: var(--navy);
+}
+.vc-ex-zh {
+  font-family: var(--font-zh-sans);
+  font-size: 14.5px;
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--text);
+}
+.vc-ex-ico {
+  color: var(--text-soft);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.vc-ex-py {
+  font-family: var(--font-pinyin);
+  font-size: 12.2px;
+  margin-top: 2px;
+  line-height: 1.35;
+}
+.vc-ex-vi {
+  font-size: 12.2px;
+  color: var(--text-muted);
+  margin-top: 2px;
+  line-height: 1.35;
+}
+.vocab-card-tip {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--indigo);
+  line-height: 1.4;
+}
+.vocab-card-actions {
+  margin-top: auto;
+  padding-top: 6px;
+  border-top: 1px dashed var(--border);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.vocab-card-actions .btn-sm {
+  padding: 5px 8px;
+  font-size: 12px;
+}
+
+.vocab-list-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.vocab-list-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  box-shadow: var(--shadow-sm);
+}
+.vocab-list-thumb {
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.vocab-list-ex {
+  font-size: 13px;
+  cursor: pointer;
+  line-height: 1.45;
+}
+.vocab-list-ex .zh-ex {
+  font-family: var(--font-zh-sans);
+  font-weight: 500;
+}
+
+@media (max-width: 1080px) {
+  .vocab-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .vocab-card-grid { grid-template-columns: 1fr; }
+  .dict-head-row { flex-direction: column; gap: 10px; }
+  .vocab-list-item { flex-wrap: wrap; }
+  .fc-back-hero { flex-direction: column; gap: 8px; }
+  .fc-back-hero > div { text-align: center !important; }
+}
 
 /* MOBILE SIDEBAR BACKDROP */
 .sidebar-backdrop {

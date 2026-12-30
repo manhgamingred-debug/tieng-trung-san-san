@@ -70,7 +70,7 @@ window.HANYU_DICT = (function () {
 
     const scored = [];
     all.forEach((w) => {
-      const hv = window.HANYU_HANZII.getHanViet(w.hanzi);
+      const hv = w.hv || window.HANYU_HANZII.getHanViet(w.hanzi);
       let score = 0;
       if (w.hanzi === raw) score = 100;
       else if (w.hanzi.includes(raw)) score = 75;
@@ -193,23 +193,28 @@ window.HANYU_DICT = (function () {
             <div style="display:flex; flex-direction:column; gap:16px;">
               <!-- Thẻ Từ chính kiểu Hanzii -->
               <div class="card dict-head-card">
-                <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:12px;">
-                  <div>
-                    <div style="display:flex; align-items:baseline; flex-wrap:wrap; gap:10px;">
-                      <span class="dict-headword" lang="zh-Hans">${esc(primary.hanzi)}</span>
-                      ${showTrad ? `<span class="dict-trad" lang="zh-Hant">【${esc(tradList)}】</span>` : ""}
-                      <span class="badge badge-red">${esc(primary.level || "HSK")}</span>
-                      ${primary.pos ? `<span class="badge badge-indigo">${esc(primary.pos)}</span>` : ""}
+                <div class="dict-head-row">
+                  ${window.HANYU_ILLUST ? `<div class="dict-illust-trigger" data-dict-speak="${esc(primary.hanzi)}" title="Bấm để nghe phát âm">${window.HANYU_ILLUST.renderSvg(primary, "illust-dict")}</div>` : ""}
+                  <div style="flex:1; min-width:0;">
+                    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:10px;">
+                      <div>
+                        <div style="display:flex; align-items:baseline; flex-wrap:wrap; gap:10px;">
+                          <span class="dict-headword" lang="zh-Hans">${esc(primary.hanzi)}</span>
+                          ${showTrad ? `<span class="dict-trad" lang="zh-Hant">【${esc(tradList)}】</span>` : ""}
+                          <span class="badge badge-red">${esc(primary.level || "HSK")}</span>
+                          ${primary.pos ? `<span class="badge badge-indigo">${esc(primary.pos)}</span>` : ""}
+                        </div>
+                        <div class="dict-meta-line">
+                          <span class="dict-py-bracket">[${pyHtml(primary.pinyin)}]</span>
+                          ${hv ? `<span class="dict-hv-badge">[${esc(hv)}]</span>` : ""}
+                        </div>
+                      </div>
+                      <div class="btn-row" style="gap:6px;">
+                        <button class="btn btn-primary btn-sm" id="btnDictSpeak">${I("volume", 15)} Phát âm</button>
+                        <button class="btn btn-outline btn-sm" id="btnDictSpeakSlow">${I("gauge", 15)} 0.65×</button>
+                        <button class="btn btn-soft btn-sm" id="btnDictSave">${I("bookmark", 15)} Lưu từ</button>
+                      </div>
                     </div>
-                    <div class="dict-meta-line">
-                      <span class="dict-py-bracket">[${pyHtml(primary.pinyin)}]</span>
-                      ${hv ? `<span class="dict-hv-badge">[${esc(hv)}]</span>` : ""}
-                    </div>
-                  </div>
-                  <div class="btn-row" style="gap:6px;">
-                    <button class="btn btn-primary btn-sm" id="btnDictSpeak">${I("volume", 15)} Phát âm</button>
-                    <button class="btn btn-outline btn-sm" id="btnDictSpeakSlow">${I("gauge", 15)} 0.65×</button>
-                    <button class="btn btn-soft btn-sm" id="btnDictSave">${I("bookmark", 15)} Lưu từ</button>
                   </div>
                 </div>
 

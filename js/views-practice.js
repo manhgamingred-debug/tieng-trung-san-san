@@ -103,6 +103,7 @@ window.HANYU_PRACTICE = (function () {
       .map((w) => ({
         kind: "typing",
         wordId: w.id,
+        wordObj: w,
         level: w.level,
         tag: `${w.level} · Gõ Pinyin nhớ từ`,
         prompt: "Nhìn chữ Hán và gõ Pinyin tương ứng (có dấu hoặc không dấu đều được):",
@@ -148,6 +149,7 @@ window.HANYU_PRACTICE = (function () {
         return {
           kind: "listen",
           wordId: word.id,
+          wordObj: word,
           level: word.level,
           tag: "Nghe phát âm",
           prompt: "Nghe phát âm tiếng Trung và chọn đáp án đúng:",
@@ -171,6 +173,7 @@ window.HANYU_PRACTICE = (function () {
         return {
           kind: "mcq",
           wordId: word.id,
+          wordObj: word,
           level: word.level,
           tag: `${word.level} · Chọn chữ Hán`,
           prompt: `Từ tiếng Trung nào có nghĩa là: "${word.meaning}"?`,
@@ -192,6 +195,7 @@ window.HANYU_PRACTICE = (function () {
         return {
           kind: "mcq",
           wordId: word.id,
+          wordObj: word,
           level: word.level,
           tag: `${word.level} · Từ vựng`,
           prompt: "Chọn nghĩa tiếng Việt đúng cho từ sau:",
@@ -463,6 +467,40 @@ window.HANYU_PRACTICE = (function () {
       finished: false
     };
 
+    render();
+    autoSpeakIfListening();
+  }
+
+  function startCustomWordsSession(mode, words, title, returnView) {
+    const pool = (words || []).slice();
+    if (pool.length < 2) {
+      window.HANYU_UI.toast("Cần ít nhất 2 từ vựng để bắt đầu bài luyện tập.", "warn");
+      return;
+    }
+    const questions = buildVocabMcqFromWords(pool, Math.min(10, pool.length), mode === "listen");
+    stopMockTimer();
+    session = {
+      mode,
+      title: title || "Luyện tập bộ từ đã chọn",
+      level: "CUSTOM",
+      returnView: returnView || "vocab",
+      customPool: pool,
+      customMode: mode,
+      customTitle: title,
+      questions,
+      idx: 0,
+      correctCount: 0,
+      answered: false,
+      lastCorrect: false,
+      userAnswer: null,
+      scramblePicked: [],
+      showPyHint: false,
+      aiExplainText: "",
+      aiExplainLoading: false,
+      finished: false,
+      isMock: false,
+      timeLeftSec: 0
+    };
     render();
     autoSpeakIfListening();
   }
@@ -1179,7 +1217,7 @@ window.HANYU_PRACTICE = (function () {
 
           <div class="btn-row" style="justify-content:center;">
             <button class="btn btn-primary btn-lg" id="btnReplayMode">${I("refresh", 16)} Làm lượt mới</button>
-            <button class="btn btn-outline btn-lg" id="btnBackToLobby">${session.returnView ? "← Quay lại Giáo án" : "Về danh sách bài tập"}</button>
+            <button class="btn btn-outline btn-lg" id="btnBackToLobby">${session.returnView === "vocab" ? "← Quay lại Kho từ minh họa" : session.returnView ? "← Quay lại Giáo án" : "Về danh sách bài tập"}</button>
             <button class="btn btn-soft btn-lg" id="btnGoHome">Tổng quan</button>
           </div>
         </div>
@@ -1191,6 +1229,8 @@ window.HANYU_PRACTICE = (function () {
       const lvl = session.level;
       if (session.lessonObj) {
         startLessonSession(session.lessonMode, session.lessonCourseId, session.lessonObj);
+      } else if (session.customPool) {
+        startCustomWordsSession(session.customMode, session.customPool, session.customTitle, session.returnView);
       } else if (m === "ai") {
         session.idx = 0;
         session.correctCount = 0;
@@ -1295,6 +1335,7 @@ window.HANYU_PRACTICE = (function () {
       // Standard Vocab / AI MCQ
       stimulusHtml = `
         <div style="text-align:center; padding:8px 0;">
+          ${q.isMeaningPrompt && q.wordObj && window.HANYU_ILLUST ? `<div style="display:flex; justify-content:center; margin-bottom:10px;">${window.HANYU_ILLUST.renderSvg(q.wordObj, "illust-quiz")}</div>` : ""}
           ${
             q.displayMain
               ? `<div class="${q.isMeaningPrompt ? "sentence-box" : "hanzi-big"}">${esc(q.displayMain)}</div>`
@@ -1337,9 +1378,14 @@ window.HANYU_PRACTICE = (function () {
 
     const feedbackHtml = session.answered
       ? `<div class="feedback-box ${session.lastCorrect ? "" : "wrong"}">
-          <div class="feedback-title title-with-ico">${session.lastCorrect ? I("checkCircle", 17) + " Chính xác! (+10 XP)" : I("xCircle", 17) + " Chưa đúng — Đáp án chuẩn: " + esc(q.answer)}</div>
-          ${q.pinyin ? `<div class="feedback-text">${pyHtml(q.pinyin)}${q.translation ? ` — <em>${esc(q.translation)}</em>` : ""}</div>` : ""}
-          <div class="feedback-text">${esc(q.explanation)}</div>
+          <div style="display:flex; gap:14px; align-items:flex-start; flex-wrap:wrap;">
+            ${q.wordObj && !q.isMeaningPrompt && window.HANYU_ILLUST ? `<div style="flex-shrink:0;">${window.HANYU_ILLUST.renderSvg(q.wordObj, "illust-thumb")}</div>` : ""}
+            <div style="flex:1; min-width:200px;">
+              <div class="feedback-title title-with-ico">${session.lastCorrect ? I("checkCircle", 17) + " Chính xác! (+10 XP)" : I("xCircle", 17) + " Chưa đúng — Đáp án chuẩn: " + esc(q.answer)}</div>
+              ${q.pinyin ? `<div class="feedback-text">${pyHtml(q.pinyin)}${q.translation ? ` — <em>${esc(q.translation)}</em>` : ""}</div>` : ""}
+              <div class="feedback-text">${esc(q.explanation)}</div>
+            </div>
+          </div>
           <div class="btn-row" style="margin-top:12px; justify-content:space-between;">
             <div class="btn-row">
               <button class="btn btn-indigo btn-sm" id="btnAskAiExplain" ${session.aiExplainLoading ? "disabled" : ""}>
@@ -1534,6 +1580,7 @@ window.HANYU_PRACTICE = (function () {
     render,
     startSession,
     startLessonSession,
+    startCustomWordsSession,
     handleKeydown,
     resetSession
   };

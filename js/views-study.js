@@ -910,10 +910,13 @@ window.HANYU_STUDY = (function () {
                 </div>
               </div>
 
-              <div style="margin:8px 0;">
-                <div lang="zh-Hans" style="font-family:var(--font-zh); font-size:40px; line-height:1.15; color:var(--accent);">${esc(word.hanzi)}</div>
-                <div style="font-size:21px; margin-top:4px;">${pyHtml(word.pinyin)} ${window.HANYU_HANZII && window.HANYU_HANZII.getHanViet(word.hanzi) ? `<span class="dict-hv-badge" style="vertical-align:middle;">${esc(window.HANYU_HANZII.getHanViet(word.hanzi))}</span>` : ""}</div>
-                <div style="font-size:20px; font-weight:800; margin-top:6px;">${esc(word.meaning)}</div>
+              <div class="fc-back-hero">
+                ${window.HANYU_ILLUST ? window.HANYU_ILLUST.renderSvg(word, "illust-fc") : ""}
+                <div style="text-align:left; min-width:0;">
+                  <div lang="zh-Hans" style="font-family:var(--font-zh); font-size:38px; line-height:1.12; color:var(--accent);">${esc(word.hanzi)}</div>
+                  <div style="font-size:19px; margin-top:3px;">${pyHtml(word.pinyin)} ${(word.hv || (window.HANYU_HANZII && window.HANYU_HANZII.getHanViet(word.hanzi))) ? `<span class="dict-hv-badge" style="vertical-align:middle;">${esc(word.hv || window.HANYU_HANZII.getHanViet(word.hanzi))}</span>` : ""}</div>
+                  <div style="font-size:18.5px; font-weight:800; margin-top:4px;">${esc(word.meaning)}</div>
+                </div>
               </div>
 
               <div style="width:100%; background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:10px 12px; text-align:left; font-size:13px;">

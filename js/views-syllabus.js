@@ -68,9 +68,10 @@ window.HANYU_SYLLABUS_VIEW = (function () {
                   const hv = window.HANYU_HANZII ? window.HANYU_HANZII.getHanViet(w.hanzi) : "";
                   return `
                   <div class="vocab-row">
-                    <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
-                      <div class="vocab-hanzi" lang="zh-Hans" style="min-width:64px; color:var(--accent);">${esc(w.hanzi)}</div>
-                      <div>
+                    <div style="display:flex; align-items:center; gap:11px; flex-wrap:wrap; flex:1; min-width:0;">
+                      ${window.HANYU_ILLUST ? `<div style="flex-shrink:0;">${window.HANYU_ILLUST.renderSvg(w, "illust-mini")}</div>` : ""}
+                      <div class="vocab-hanzi" lang="zh-Hans" style="min-width:58px; color:var(--accent);">${esc(w.hanzi)}</div>
+                      <div style="min-width:0; flex:1;">
                         <div style="font-size:15px;">${pyHtml(w.pinyin)} ${hv ? `<span class="dict-hv-mini">[${esc(hv)}]</span>` : ""} · <strong>${esc(w.meaning)}</strong></div>
                         ${w.example ? `<div class="muted-text" style="font-size:12.5px; margin-top:2px;">${esc(w.example)} — ${esc(w.exVi || "")}</div>` : ""}
                         ${w.tip ? `<div style="font-size:12px; color:var(--indigo); margin-top:2px;">${I("bulb", 13)} ${esc(w.tip)}</div>` : ""}
