@@ -164,7 +164,7 @@ window.HanziCanvas = class HanziCanvas {
     ctx.save();
     ctx.fillStyle = `rgba(110, 96, 84, ${this.ghostOpacity})`;
     const fontSize = Math.round(s * 0.74);
-    ctx.font = `400 ${fontSize}px "KaiTi", "STKaiti", "Kaiti SC", "Noto Serif SC", "Microsoft YaHei", serif`;
+    ctx.font = `400 ${fontSize}px "LXGW WenKai Screen", "KaiTi", "Kaiti SC", "STKaiti", "Noto Sans SC", sans-serif`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText(this.targetChar, s / 2, s / 2 + s * 0.03);

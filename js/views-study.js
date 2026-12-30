@@ -218,11 +218,19 @@ window.HANYU_STUDY = (function () {
     if (sp2) sp2.addEventListener("click", () => window.HANYU_SPEECH.speak(activePinyinItem.sample, { slow: true }));
   }
 
-  /* ================= 2. TẬP VIẾT CHỮ HÁN (WRITING STUDIO) ================= */
+  /* ================= 2. TẬP VIẾT CHỮ HÁN (WRITING STUDIO — CHUẨN BÚT THUẬN) ================= */
   let writeLevel = "ALL";
-  let activeWriteItem = window.HANYU_DATA.WRITING_CHARS[0];
+  let writeMode = "guided"; // guided (HanziWriter chuẩn bút thuận) | freehand (Bút lông tự do + AI)
+  let activeWriteItem = window.HANYU_DATA.WRITING_CHARS[16]; // Bắt đầu bằng chữ 你 (7 nét trực quan!)
   let padInstance = null;
-  let padOpts = { gridStyle: "mizige", showGhost: true, inkColor: "#1C1917", brushWidth: 11 };
+  let hwInstance = null;
+  let padOpts = {
+    gridStyle: "mizige",
+    showGhost: true,
+    highlightRadical: true,
+    inkColor: "#1C1917",
+    brushWidth: 11
+  };
   let aiGradeText = "";
   let aiGradeLoading = false;
 
@@ -230,6 +238,59 @@ window.HANYU_STUDY = (function () {
     activeWriteItem = charObj;
     aiGradeText = "";
     aiGradeLoading = false;
+  }
+
+  function buildGridSvgHtml(gridStyle) {
+    if (gridStyle === "none") {
+      return `<svg class="hw-grid-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
+        <rect x="0.8" y="0.8" width="98.4" height="98.4" fill="none" stroke="#E5DDD0" stroke-width="1.2"/>
+      </svg>`;
+    }
+    const diag =
+      gridStyle === "mizige"
+        ? `<line x1="1" y1="1" x2="99" y2="99" stroke="rgba(200,62,43,0.18)" stroke-width="0.6" stroke-dasharray="2.5 2"/>
+           <line x1="99" y1="1" x2="1" y2="99" stroke="rgba(200,62,43,0.18)" stroke-width="0.6" stroke-dasharray="2.5 2"/>`
+        : "";
+    return `<svg class="hw-grid-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
+      <rect x="0.8" y="0.8" width="98.4" height="98.4" fill="none" stroke="rgba(200,62,43,0.45)" stroke-width="1.2"/>
+      <line x1="50" y1="1" x2="50" y2="99" stroke="rgba(200,62,43,0.28)" stroke-width="0.7" stroke-dasharray="2.5 2"/>
+      <line x1="1" y1="50" x2="99" y2="50" stroke="rgba(200,62,43,0.28)" stroke-width="0.7" stroke-dasharray="2.5 2"/>
+      ${diag}
+    </svg>`;
+  }
+
+  function renderStrokeBreakdownStrip(stripEl, charData, onClickStep) {
+    if (!stripEl || !charData || !Array.isArray(charData.strokes)) return;
+    stripEl.innerHTML = "";
+    const size = 46;
+    const transform = window.HanziWriter.getScalingTransform(size, size, 3);
+    const total = charData.strokes.length;
+
+    for (let i = 0; i < total; i++) {
+      const box = document.createElement("button");
+      box.type = "button";
+      box.className = "stroke-step-box";
+      box.dataset.stepIdx = String(i);
+      box.title = `Bấm xem riêng Nét ${i + 1}`;
+
+      const pathsHtml = charData.strokes
+        .map((d, j) => {
+          let fill = "#E8E0D5";
+          if (j < i) fill = "#5C534B";
+          if (j === i) fill = "#C83E2B";
+          return `<path d="${d}" fill="${fill}"/>`;
+        })
+        .join("");
+
+      box.innerHTML = `
+        <div class="stroke-step-num">${i + 1}</div>
+        <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+          <g transform="${transform.transform}">${pathsHtml}</g>
+        </svg>
+      `;
+      box.addEventListener("click", () => onClickStep(i));
+      stripEl.appendChild(box);
+    }
   }
 
   function renderWriting(container) {
@@ -240,82 +301,135 @@ window.HANYU_STUDY = (function () {
       chars = chars.filter((c) => c.level === writeLevel);
     }
     const isMastered = masteredSet.has(activeWriteItem.char);
+    const hasHw = typeof window.HanziWriter !== "undefined";
+    const effectiveMode = writeMode === "guided" && hasHw ? "guided" : "freehand";
 
     container.innerHTML = `
       <div class="page-header">
         <div>
-          <h2 class="title-with-ico">${I("pen", 24)} Phòng Tập Viết Chữ Hán (米字格)</h2>
-          <p>Luyện tô nét trực tiếp bằng chuột hoặc cảm ứng theo quy tắc bút thuận chuẩn.</p>
+          <h2 class="title-with-ico">${I("pen", 24)} Phòng Tập Viết Chữ Hán Chuẩn Bút Thuận (米字格)</h2>
+          <p>Nét chữ Khải thư chuẩn quy phạm quốc gia Trung Quốc — minh họa từng nét và chấm đúng/sai theo thứ tự bút thuận.</p>
         </div>
         <div class="badge badge-jade">${I("check", 13)} Đã thành thạo: ${masteredSet.size} chữ</div>
       </div>
 
+      <div class="tabs">
+        <button class="tab-btn ${effectiveMode === "guided" ? "active" : ""}" data-wmode="guided" ${hasHw ? "" : "disabled"}>
+          ${I("checkCircle", 14)} Luyện chuẩn bút thuận (Chấm đúng từng nét)
+        </button>
+        <button class="tab-btn ${effectiveMode === "freehand" ? "active" : ""}" data-wmode="freehand">
+          ${I("pen", 14)} Viết tự do bút lông + AI chấm chữ
+        </button>
+      </div>
+
       <div class="writing-layout">
-        <!-- Cột trái: Bảng vẽ -->
+        <!-- Cột trái: Khung luyện viết -->
         <div class="canvas-stage">
-          <div class="mizige-frame">
-            <canvas id="hanziPad" width="320" height="320"></canvas>
-          </div>
+          ${
+            effectiveMode === "guided"
+              ? `
+                <div class="mizige-frame">
+                  <div class="hw-stage-box" id="hwStageBox">
+                    <div id="hwGridLayer">${buildGridSvgHtml(padOpts.gridStyle)}</div>
+                    <div class="hw-target" id="hwTarget"></div>
+                  </div>
+                </div>
 
-          <div class="btn-row" style="justify-content:center; width:100%;">
-            <button class="btn btn-outline btn-sm" id="btnPadUndo">${I("undo", 14)} Hoàn tác</button>
-            <button class="btn btn-outline btn-sm" id="btnPadClear">${I("trash", 14)} Xóa</button>
-            <button class="btn btn-outline btn-sm" id="btnPadReplay">${I("play", 14)} Xem lại nét</button>
-          </div>
+                <div class="hw-status-bar" id="hwStatusBar">Đang tải dữ liệu nét chuẩn cho chữ “${esc(activeWriteItem.char)}”...</div>
 
-          <div class="card" style="width:100%; padding:14px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; font-size:13px;">
-              <span>Số nét bạn đã vẽ: <strong id="padStrokeCount" style="color:var(--accent);">0</strong> / ${activeWriteItem.strokes || "?"}</span>
-              <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
-                <input type="checkbox" id="chkPadGhost" ${padOpts.showGhost ? "checked" : ""} /> Bóng mẫu
-              </label>
-            </div>
+                <div class="btn-row" style="justify-content:center; width:100%;">
+                  <button class="btn btn-primary btn-sm" id="btnHwAnimate">${I("play", 14)} Xem mẫu nét</button>
+                  <button class="btn btn-outline btn-sm" id="btnHwAnimateSlow">${I("gauge", 14)} Mẫu 0.65×</button>
+                  <button class="btn btn-outline btn-sm" id="btnHwHint">${I("bulb", 14)} Gợi ý nét</button>
+                  <button class="btn btn-soft btn-sm" id="btnHwReset">${I("refresh", 14)} Viết lại</button>
+                </div>
 
-            <div class="btn-row" style="justify-content:space-between; font-size:12.5px;">
-              <select id="selPadGrid" class="input" style="width:auto; padding:5px 8px; font-size:12.5px;">
-                <option value="mizige" ${padOpts.gridStyle === "mizige" ? "selected" : ""}>Lưới Mễ tự (米字格)</option>
-                <option value="tianzige" ${padOpts.gridStyle === "tianzige" ? "selected" : ""}>Lưới Điền tự (田字格)</option>
-                <option value="none" ${padOpts.gridStyle === "none" ? "selected" : ""}>Ô trắng</option>
-              </select>
+                <div class="card" style="width:100%; padding:14px;">
+                  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; font-size:13px; flex-wrap:wrap; gap:8px;">
+                    <span>Tiến độ: <strong id="hwProgressTxt" style="color:var(--accent);">0 / ${activeWriteItem.strokes || "?"} nét</strong></span>
+                    <span class="muted-text" style="font-size:12.5px;">Sai: <strong id="hwMistakeTxt">0</strong></span>
+                  </div>
+                  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; font-size:12.5px;">
+                    <label style="display:flex; align-items:center; gap:5px; cursor:pointer;">
+                      <input type="checkbox" id="chkHwOutline" ${padOpts.showGhost ? "checked" : ""} /> Khung chữ mờ
+                    </label>
+                    <label style="display:flex; align-items:center; gap:5px; cursor:pointer;">
+                      <input type="checkbox" id="chkHwRadical" ${padOpts.highlightRadical ? "checked" : ""} /> Tô đỏ bộ thủ
+                    </label>
+                    <select id="selPadGrid" class="input" style="width:auto; padding:4px 8px; font-size:12px;">
+                      <option value="mizige" ${padOpts.gridStyle === "mizige" ? "selected" : ""}>Mễ tự (米字格)</option>
+                      <option value="tianzige" ${padOpts.gridStyle === "tianzige" ? "selected" : ""}>Điền tự (田字格)</option>
+                      <option value="none" ${padOpts.gridStyle === "none" ? "selected" : ""}>Ô trắng</option>
+                    </select>
+                  </div>
+                </div>
+              `
+              : `
+                <div class="mizige-frame">
+                  <canvas id="hanziPad" width="320" height="320"></canvas>
+                </div>
 
-              <div class="btn-row" style="gap:6px;">
-                ${["#1C1917", "#C83E2B", "#24578A"]
-                  .map(
-                    (col) =>
-                      `<button type="button" data-ink="${col}" style="width:22px; height:22px; border-radius:50%; background:${col}; border:2px solid ${
-                        padOpts.inkColor === col ? "var(--amber)" : "var(--border)"
-                      }; cursor:pointer;" title="Chọn màu mực"></button>`
-                  )
-                  .join("")}
-              </div>
-            </div>
+                <div class="btn-row" style="justify-content:center; width:100%;">
+                  <button class="btn btn-outline btn-sm" id="btnPadUndo">${I("undo", 14)} Hoàn tác</button>
+                  <button class="btn btn-outline btn-sm" id="btnPadClear">${I("trash", 14)} Xóa</button>
+                  <button class="btn btn-outline btn-sm" id="btnPadReplay">${I("play", 14)} Xem lại nét</button>
+                </div>
 
-            <div style="margin-top:12px;">
-              <button class="btn btn-indigo" style="width:100%;" id="btnAiGradeWriting" ${aiGradeLoading ? "disabled" : ""}>
-                ${aiGradeLoading ? "Gemini AI đang chấm nét chữ..." : I("sparkles", 15) + " Nhờ Gemini AI chấm chữ vừa viết"}
-              </button>
-              ${aiGradeText ? `<div class="ai-explain-box" style="margin-top:10px;">${esc(aiGradeText)}</div>` : ""}
-            </div>
-          </div>
+                <div class="card" style="width:100%; padding:14px;">
+                  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; font-size:13px;">
+                    <span>Số nét bạn đã vẽ: <strong id="padStrokeCount" style="color:var(--accent);">0</strong> / ${activeWriteItem.strokes || "?"}</span>
+                    <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
+                      <input type="checkbox" id="chkPadGhost" ${padOpts.showGhost ? "checked" : ""} /> Bóng mẫu
+                    </label>
+                  </div>
+
+                  <div class="btn-row" style="justify-content:space-between; font-size:12.5px;">
+                    <select id="selPadGrid" class="input" style="width:auto; padding:5px 8px; font-size:12.5px;">
+                      <option value="mizige" ${padOpts.gridStyle === "mizige" ? "selected" : ""}>Lưới Mễ tự (米字格)</option>
+                      <option value="tianzige" ${padOpts.gridStyle === "tianzige" ? "selected" : ""}>Lưới Điền tự (田字格)</option>
+                      <option value="none" ${padOpts.gridStyle === "none" ? "selected" : ""}>Ô trắng</option>
+                    </select>
+
+                    <div class="btn-row" style="gap:6px;">
+                      ${["#1C1917", "#C83E2B", "#24578A"]
+                        .map(
+                          (col) =>
+                            `<button type="button" data-ink="${col}" style="width:22px; height:22px; border-radius:50%; background:${col}; border:2px solid ${
+                              padOpts.inkColor === col ? "var(--amber)" : "var(--border)"
+                            }; cursor:pointer;" title="Chọn màu mực"></button>`
+                        )
+                        .join("")}
+                    </div>
+                  </div>
+
+                  <div style="margin-top:12px;">
+                    <button class="btn btn-indigo" style="width:100%;" id="btnAiGradeWriting" ${aiGradeLoading ? "disabled" : ""}>
+                      ${aiGradeLoading ? "Gemini AI đang chấm nét chữ..." : I("sparkles", 15) + " Nhờ Gemini AI chấm chữ vừa viết"}
+                    </button>
+                    ${aiGradeText ? `<div class="ai-explain-box" style="margin-top:10px;">${esc(aiGradeText)}</div>` : ""}
+                  </div>
+                </div>
+              `
+          }
         </div>
 
-        <!-- Cột phải: Thông tin chữ + Chọn chữ -->
+        <!-- Cột phải: Thông tin chữ + Bảng phân tích từng nét + Chọn chữ -->
         <div style="display:flex; flex-direction:column; gap:16px;">
           <div class="card">
             <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:14px;">
               <div style="display:flex; gap:16px; align-items:center;">
-                <div style="width:82px; height:82px; border-radius:16px; background:var(--accent-soft); color:var(--accent); font-family:var(--font-zh); font-size:52px; display:grid; place-items:center; flex-shrink:0;">
+                <div lang="zh-Hans" style="width:82px; height:82px; border-radius:16px; background:var(--accent-soft); color:var(--accent); font-family:var(--font-zh); font-size:52px; display:grid; place-items:center; flex-shrink:0;">
                   ${esc(activeWriteItem.char)}
                 </div>
                 <div>
                   <div class="btn-row" style="gap:8px; margin-bottom:4px;">
                     <span style="font-size:22px; font-weight:700;">${pyHtml(activeWriteItem.pinyin)}</span>
                     <span class="badge badge-red">${esc(activeWriteItem.level)}</span>
-                    ${activeWriteItem.strokes ? `<span class="badge">${activeWriteItem.strokes} nét</span>` : ""}
+                    <span class="badge" id="officialStrokeBadge">${activeWriteItem.strokes ? activeWriteItem.strokes + " nét" : "Đang kiểm tra nét..."}</span>
                     ${activeWriteItem.radical ? `<span class="badge badge-amber">Bộ ${esc(activeWriteItem.radical)}</span>` : ""}
                   </div>
                   <div style="font-size:16px; font-weight:700;">${esc(activeWriteItem.meaning)}</div>
-                  ${activeWriteItem.example ? `<div class="muted-text" style="font-size:13px; margin-top:2px;">Ví dụ: ${esc(activeWriteItem.example)}</div>` : ""}
+                  ${activeWriteItem.example ? `<div class="muted-text" style="font-size:13px; margin-top:2px;">Ví dụ: <span lang="zh-Hans">${esc(activeWriteItem.example)}</span></div>` : ""}
                 </div>
               </div>
 
@@ -330,13 +444,19 @@ window.HANYU_STUDY = (function () {
             ${
               activeWriteItem.order
                 ? `<div class="inline-notice" style="margin-top:14px;">
-                    <strong>Hướng dẫn bút thuận:</strong> ${esc(activeWriteItem.order)}
+                    <strong>Thứ tự bút thuận chuẩn:</strong> <span lang="zh-Hans">${esc(activeWriteItem.order)}</span>
                   </div>`
                 : ""
             }
 
-            <div class="inline-notice" style="margin-top:10px; background:var(--bg); font-size:12.5px;">
-              <strong>7 Quy tắc vàng viết chữ Hán:</strong> Ngang trước sổ sau · Phẩy trước mác sau · Trên trước dưới sau · Trái trước phải sau · Ngoài trước trong sau · Vào nhà trước đóng cửa sau · Giữa trước hai bên sau.
+            <!-- Dải phân tích từng nét chuẩn sách tập viết (1 -> N) -->
+            <div id="strokeBreakdownWrap" style="margin-top:14px; display:${hasHw ? "block" : "none"};">
+              <div style="font-size:12.5px; font-weight:700; color:var(--text-muted);">
+                Phân tích từng nét chuẩn (nét đỏ là nét viết ở bước đó — bấm từng ô để xem mẫu nét riêng):
+              </div>
+              <div class="stroke-fan-strip" id="strokeFanStrip">
+                <span class="muted-text" style="font-size:12.5px;">Đang tải sơ đồ nét chuẩn...</span>
+              </div>
             </div>
           </div>
 
@@ -344,7 +464,7 @@ window.HANYU_STUDY = (function () {
             <div class="card-header" style="margin-bottom:10px; flex-wrap:wrap;">
               <h3 class="card-title">Chọn chữ để luyện viết</h3>
               <div class="input-row" style="max-width:300px; flex:1; min-width:220px;">
-                <input type="text" id="customCharInput" class="input" style="padding:6px 10px; font-size:13px;" placeholder="Gõ chữ Hán (vd: 谢, 龙)" maxlength="4" />
+                <input type="text" id="customCharInput" class="input" style="padding:6px 10px; font-size:13px;" placeholder="Gõ chữ Hán bất kỳ (vd: 谢, 龙)" maxlength="4" />
                 <button class="btn btn-primary btn-sm" id="btnPracticeCustomChar" style="white-space:nowrap; flex-shrink:0;">Tập viết</button>
               </div>
             </div>
@@ -358,11 +478,11 @@ window.HANYU_STUDY = (function () {
                 .join("")}
             </div>
 
-            <div class="char-picker-grid">
+            <div class="char-picker-grid" lang="zh-Hans">
               ${chars
                 .map(
                   (c) => `
-                  <button class="char-pick-btn ${c.char === activeWriteItem.char ? "active" : ""} ${masteredSet.has(c.char) ? "mastered" : ""}" data-wchar="${esc(c.char)}" title="${esc(c.pinyin)} - ${esc(c.meaning)}">
+                  <button class="char-pick-btn ${c.char === activeWriteItem.char ? "active" : ""} ${masteredSet.has(c.char) ? "mastered" : ""}" data-wchar="${esc(c.char)}" title="${esc(c.pinyin)} — ${esc(c.meaning)}">
                     ${esc(c.char)}
                   </button>`
                 )
@@ -373,43 +493,271 @@ window.HANYU_STUDY = (function () {
       </div>
     `;
 
-    // Khởi tạo Canvas
-    const canvasEl = container.querySelector("#hanziPad");
-    padInstance = new window.HanziCanvas(canvasEl, {
-      onStrokeChange: (count) => {
-        const el = document.getElementById("padStrokeCount");
-        if (el) el.textContent = String(count);
-      }
-    });
-    padInstance.setOptions(padOpts);
-    padInstance.setTarget(activeWriteItem.char);
-
-    // Events
-    container.querySelector("#btnPadUndo").addEventListener("click", () => padInstance.undo());
-    container.querySelector("#btnPadClear").addEventListener("click", () => {
-      padInstance.clear();
-      aiGradeText = "";
-      const box = container.querySelector(".ai-explain-box");
-      if (box) box.remove();
-    });
-    container.querySelector("#btnPadReplay").addEventListener("click", () => padInstance.replay());
-    container.querySelector("#chkPadGhost").addEventListener("change", (e) => {
-      padOpts.showGhost = e.target.checked;
-      padInstance.setOptions({ showGhost: padOpts.showGhost });
-    });
-    container.querySelector("#selPadGrid").addEventListener("change", (e) => {
-      padOpts.gridStyle = e.target.value;
-      padInstance.setOptions({ gridStyle: padOpts.gridStyle });
-    });
-    container.querySelectorAll("[data-ink]").forEach((btn) => {
+    // Chuyển đổi chế độ viết
+    container.querySelectorAll("[data-wmode]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        padOpts.inkColor = btn.dataset.ink;
-        padInstance.setOptions({ inkColor: padOpts.inkColor });
-        container.querySelectorAll("[data-ink]").forEach((b) => {
-          b.style.borderColor = b.dataset.ink === padOpts.inkColor ? "var(--amber)" : "var(--border)";
-        });
+        writeMode = btn.dataset.wmode;
+        renderWriting(container);
       });
     });
+
+    // Luôn tải dải phân tích từng nét chuẩn (nếu HanziWriter sẵn sàng)
+    let officialTotalStrokes = activeWriteItem.strokes || 0;
+    let currentQuizStroke = 0;
+    let quizMistakes = 0;
+
+    function highlightStepBox(stepIdx) {
+      container.querySelectorAll(".stroke-step-box").forEach((b) => {
+        b.classList.toggle("active-step", Number(b.dataset.stepIdx) === stepIdx);
+      });
+    }
+
+    if (hasHw) {
+      window.HanziWriter.loadCharacterData(activeWriteItem.char)
+        .then((charData) => {
+          if (!charData || !charData.strokes) return;
+          officialTotalStrokes = charData.strokes.length;
+          const badge = container.querySelector("#officialStrokeBadge");
+          if (badge) badge.textContent = `${officialTotalStrokes} nét chuẩn`;
+          const progTxt = container.querySelector("#hwProgressTxt");
+          if (progTxt) progTxt.textContent = `${currentQuizStroke} / ${officialTotalStrokes} nét`;
+
+          const strip = container.querySelector("#strokeFanStrip");
+          renderStrokeBreakdownStrip(strip, charData, (idx) => {
+            if (hwInstance) {
+              hwInstance.cancelQuiz();
+              hwInstance.animateStroke(idx, {
+                onComplete: () => startHwQuiz()
+              });
+            }
+          });
+          highlightStepBox(0);
+        })
+        .catch(() => {
+          const strip = container.querySelector("#strokeFanStrip");
+          if (strip) strip.innerHTML = `<span class="muted-text" style="font-size:12.5px;">Không tải được dữ liệu nét trực tuyến (chế độ ngoại tuyến).</span>`;
+        });
+    }
+
+    function setHwStatus(msg, stateCls) {
+      const bar = container.querySelector("#hwStatusBar");
+      if (!bar) return;
+      bar.className = "hw-status-bar " + (stateCls || "");
+      bar.textContent = msg;
+    }
+
+    function startHwQuiz() {
+      if (!hwInstance) return;
+      currentQuizStroke = 0;
+      quizMistakes = 0;
+      const progTxt = container.querySelector("#hwProgressTxt");
+      const misTxt = container.querySelector("#hwMistakeTxt");
+      if (progTxt) progTxt.textContent = `0 / ${officialTotalStrokes || activeWriteItem.strokes || "?"} nét`;
+      if (misTxt) misTxt.textContent = "0";
+      highlightStepBox(0);
+      setHwStatus(`Viết Nét 1 của chữ “${activeWriteItem.char}” theo đúng chiều bút thuận`, "");
+
+      hwInstance.quiz({
+        showHintAfterMisses: 2,
+        leniency: 1.05,
+        highlightOnComplete: true,
+        onCorrectStroke: (data) => {
+          currentQuizStroke = data.strokeNum + 1;
+          const total = data.strokeNum + 1 + data.strokesRemaining;
+          officialTotalStrokes = total;
+          if (progTxt) progTxt.textContent = `${currentQuizStroke} / ${total} nét`;
+          window.HANYU_SPEECH.playSfx("click");
+          highlightStepBox(currentQuizStroke);
+          if (data.strokesRemaining > 0) {
+            setHwStatus(`Chính xác Nét ${currentQuizStroke}! Tiếp tục viết Nét ${currentQuizStroke + 1} / ${total}`, "ok");
+          }
+        },
+        onMistake: (data) => {
+          quizMistakes = data.totalMistakes;
+          if (misTxt) misTxt.textContent = String(quizMistakes);
+          window.HANYU_SPEECH.playSfx("wrong");
+          setHwStatus(`Chưa đúng Nét ${data.strokeNum + 1}! Hãy vẽ đúng vị trí và chiều nét (sai 2 lần sẽ tự gợi ý).`, "err");
+        },
+        onComplete: (summary) => {
+          window.HANYU_SPEECH.playSfx("complete");
+          window.HANYU_SPEECH.speak(activeWriteItem.char);
+          setHwStatus(
+            `Xuất sắc! Hoàn thành chuẩn ${officialTotalStrokes} nét chữ “${activeWriteItem.char}” (nhầm ${summary.totalMistakes} lần).`,
+            "ok"
+          );
+          if (!window.HANYU_STORE.getState().stats.writingMastered.includes(activeWriteItem.char)) {
+            window.HANYU_STORE.toggleWritingMastered(activeWriteItem.char);
+            window.HANYU_UI.refreshHeader();
+            const mBtn = container.querySelector("#btnToggleWriteMastered");
+            if (mBtn) {
+              mBtn.className = "btn btn-jade btn-sm";
+              mBtn.innerHTML = I("check", 14) + " Đã thuộc nét";
+            }
+          } else {
+            window.HANYU_STORE.recordAnswer({ isCorrect: true, xpGain: 8 });
+            window.HANYU_UI.refreshHeader();
+          }
+        }
+      });
+    }
+
+    if (effectiveMode === "guided") {
+      const targetEl = container.querySelector("#hwTarget");
+      const stageBox = container.querySelector("#hwStageBox");
+      const boxSize = Math.round(stageBox.getBoundingClientRect().width) || 320;
+
+      function createWriter(animSpeed, delayMs, onReady) {
+        targetEl.innerHTML = "";
+        hwInstance = window.HanziWriter.create(targetEl, activeWriteItem.char, {
+          width: boxSize,
+          height: boxSize,
+          padding: 18,
+          showCharacter: false,
+          showOutline: padOpts.showGhost,
+          strokeColor: "#1C1917",
+          radicalColor: padOpts.highlightRadical ? "#C83E2B" : "#1C1917",
+          outlineColor: "#DDD4C7",
+          drawingColor: "#24578A",
+          drawingWidth: 16,
+          highlightColor: "#C83E2B",
+          strokeAnimationSpeed: animSpeed || 0.9,
+          delayBetweenStrokes: delayMs || 280,
+          onLoadCharDataSuccess: (data) => {
+            officialTotalStrokes = data.strokes.length;
+            if (onReady) onReady(data);
+          },
+          onLoadCharDataError: () => {
+            setHwStatus("Không tải được dữ liệu nét chữ này. Hãy chuyển sang tab Viết tự do.", "err");
+          }
+        });
+      }
+
+      createWriter(0.9, 280, () => startHwQuiz());
+
+      container.querySelector("#btnHwAnimate").addEventListener("click", () => {
+        setHwStatus(`Đang chạy minh họa chuẩn bút thuận chữ “${activeWriteItem.char}”...`, "");
+        createWriter(1.0, 260, () => {
+          hwInstance.animateCharacter({
+            onComplete: () => setTimeout(() => startHwQuiz(), 550)
+          });
+        });
+      });
+
+      container.querySelector("#btnHwAnimateSlow").addEventListener("click", () => {
+        setHwStatus(`Đang chạy minh họa chậm (0.65×) từng nét chữ “${activeWriteItem.char}”...`, "");
+        createWriter(0.45, 520, () => {
+          hwInstance.animateCharacter({
+            onComplete: () => setTimeout(() => startHwQuiz(), 650)
+          });
+        });
+      });
+
+      container.querySelector("#btnHwHint").addEventListener("click", () => {
+        if (!hwInstance) return;
+        const idx = Math.min(currentQuizStroke, Math.max(0, officialTotalStrokes - 1));
+        hwInstance.animateStroke(idx);
+      });
+
+      container.querySelector("#btnHwReset").addEventListener("click", () => {
+        if (!hwInstance) return;
+        hwInstance.hideCharacter();
+        startHwQuiz();
+      });
+
+      container.querySelector("#chkHwOutline").addEventListener("change", (e) => {
+        padOpts.showGhost = e.target.checked;
+        if (hwInstance) {
+          if (padOpts.showGhost) hwInstance.showOutline();
+          else hwInstance.hideOutline();
+        }
+      });
+
+      container.querySelector("#chkHwRadical").addEventListener("change", (e) => {
+        padOpts.highlightRadical = e.target.checked;
+        renderWriting(container);
+      });
+
+      container.querySelector("#selPadGrid").addEventListener("change", (e) => {
+        padOpts.gridStyle = e.target.value;
+        const gridEl = container.querySelector("#hwGridLayer");
+        if (gridEl) gridEl.innerHTML = buildGridSvgHtml(padOpts.gridStyle);
+      });
+    } else {
+      // Khởi tạo Canvas tự do
+      hwInstance = null;
+      const canvasEl = container.querySelector("#hanziPad");
+      padInstance = new window.HanziCanvas(canvasEl, {
+        onStrokeChange: (count) => {
+          const el = document.getElementById("padStrokeCount");
+          if (el) el.textContent = String(count);
+        }
+      });
+      padInstance.setOptions(padOpts);
+      padInstance.setTarget(activeWriteItem.char);
+
+      container.querySelector("#btnPadUndo").addEventListener("click", () => padInstance.undo());
+      container.querySelector("#btnPadClear").addEventListener("click", () => {
+        padInstance.clear();
+        aiGradeText = "";
+        const box = container.querySelector(".ai-explain-box");
+        if (box) box.remove();
+      });
+      container.querySelector("#btnPadReplay").addEventListener("click", () => padInstance.replay());
+      container.querySelector("#chkPadGhost").addEventListener("change", (e) => {
+        padOpts.showGhost = e.target.checked;
+        padInstance.setOptions({ showGhost: padOpts.showGhost });
+      });
+      container.querySelector("#selPadGrid").addEventListener("change", (e) => {
+        padOpts.gridStyle = e.target.value;
+        padInstance.setOptions({ gridStyle: padOpts.gridStyle });
+      });
+      container.querySelectorAll("[data-ink]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          padOpts.inkColor = btn.dataset.ink;
+          padInstance.setOptions({ inkColor: padOpts.inkColor });
+          container.querySelectorAll("[data-ink]").forEach((b) => {
+            b.style.borderColor = b.dataset.ink === padOpts.inkColor ? "var(--amber)" : "var(--border)";
+          });
+        });
+      });
+
+      container.querySelector("#btnAiGradeWriting").addEventListener("click", async () => {
+        if (!padInstance || padInstance.getStrokeCount() === 0) {
+          window.HANYU_UI.toast("Hãy vẽ chữ Hán vào ô trước khi nhờ AI chấm điểm nhé!", "warn");
+          return;
+        }
+        const b64 = padInstance.exportInkPngBase64();
+        aiGradeLoading = true;
+        aiGradeText = "";
+        const btn = container.querySelector("#btnAiGradeWriting");
+        btn.disabled = true;
+        btn.textContent = "Gemini AI đang chấm nét chữ...";
+        try {
+          const result = await window.HANYU_GEMINI.gradeHandwriting({
+            targetChar: activeWriteItem.char,
+            pinyin: activeWriteItem.pinyin,
+            meaning: activeWriteItem.meaning,
+            canvasBase64Png: b64
+          });
+          aiGradeText = result;
+          window.HANYU_SPEECH.playSfx("correct");
+        } catch (err) {
+          aiGradeText = "Lỗi: " + err.message;
+        } finally {
+          aiGradeLoading = false;
+          btn.disabled = false;
+          btn.innerHTML = I("sparkles", 15) + " Nhờ Gemini AI chấm chữ vừa viết";
+          let box = container.querySelector(".ai-explain-box");
+          if (!box) {
+            box = document.createElement("div");
+            box.className = "ai-explain-box";
+            box.style.marginTop = "10px";
+            btn.parentElement.appendChild(box);
+          }
+          box.textContent = aiGradeText;
+        }
+      });
+    }
 
     container.querySelector("#btnSpeakWriteChar").addEventListener("click", () => {
       window.HANYU_SPEECH.speak(activeWriteItem.char);
@@ -455,52 +803,14 @@ window.HANYU_STUDY = (function () {
           char: firstHan,
           pinyin: "Chữ tự chọn",
           level: "CUSTOM",
-          meaning: "Luyện viết tự do",
+          meaning: "Luyện viết theo bút thuận chuẩn GB",
           strokes: 0,
           radical: "",
-          order: "Áp dụng 7 quy tắc bút thuận cơ bản (Ngang trước sổ sau, trên trước dưới sau, trái trước phải sau)."
+          order: "Hệ thống tự động tải thứ tự từng nét chuẩn quy phạm Trung Quốc cho chữ này (xem sơ đồ bên dưới)."
         });
       }
       window.HANYU_SPEECH.speak(firstHan);
       renderWriting(container);
-    });
-
-    container.querySelector("#btnAiGradeWriting").addEventListener("click", async () => {
-      if (!padInstance || padInstance.getStrokeCount() === 0) {
-        window.HANYU_UI.toast("Hãy vẽ chữ Hán vào ô trước khi nhờ AI chấm điểm nhé!", "warn");
-        return;
-      }
-      const b64 = padInstance.exportInkPngBase64();
-      aiGradeLoading = true;
-      aiGradeText = "";
-      // Không re-render cả canvas kẻo mất nét đang vẽ! Cập nhật nhẹ nút & hộp kết quả
-      const btn = container.querySelector("#btnAiGradeWriting");
-      btn.disabled = true;
-      btn.textContent = "Gemini AI đang chấm nét chữ...";
-      try {
-        const result = await window.HANYU_GEMINI.gradeHandwriting({
-          targetChar: activeWriteItem.char,
-          pinyin: activeWriteItem.pinyin,
-          meaning: activeWriteItem.meaning,
-          canvasBase64Png: b64
-        });
-        aiGradeText = result;
-        window.HANYU_SPEECH.playSfx("correct");
-      } catch (err) {
-        aiGradeText = "Lỗi: " + err.message;
-      } finally {
-        aiGradeLoading = false;
-        btn.disabled = false;
-        btn.innerHTML = I("sparkles", 15) + " Nhờ Gemini AI chấm chữ vừa viết";
-        let box = container.querySelector(".ai-explain-box");
-        if (!box) {
-          box = document.createElement("div");
-          box.className = "ai-explain-box";
-          box.style.marginTop = "10px";
-          btn.parentElement.appendChild(box);
-        }
-        box.textContent = aiGradeText;
-      }
     });
   }
 
