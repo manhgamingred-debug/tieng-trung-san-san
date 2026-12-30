@@ -808,46 +808,71 @@ window.HANYU_PRACTICE = (function () {
         </div>
       </div>
 
-      <div class="grid-3">
+      <div class="practice-section-title">${I("timer", 16)} 1. Thi thử HSK & Đánh giá tổng hợp</div>
+      <div class="card" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px; border-left:4px solid var(--navy);">
+        <div>
+          <h3 class="card-title">Thi thử HSK có bấm giờ (Thang 200 điểm · Đạt ≥ 120)</h3>
+          <p class="muted-text" style="margin:4px 0 0;">Mô phỏng đề thi thật 8 phút gồm 3 phần: Nghe → Đọc hiểu / Từ vựng → Ngữ pháp & Sắp xếp câu.</p>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-jade btn-sm" data-mock-lvl="HSK1">Thi thử HSK 1</button>
+          <button class="btn btn-primary btn-sm" data-mock-lvl="HSK2">Thi thử HSK 2</button>
+          <button class="btn btn-outline btn-sm" data-mock-lvl="HSK3">Thi thử HSK 3</button>
+          <button class="btn btn-soft btn-sm" data-mode="mixed">Đề tự do</button>
+        </div>
+      </div>
+
+      <div class="practice-section-title">${I("bookOpen", 16)} 2. Từ vựng, Nghe & Phản xạ phát âm</div>
+      <div class="grid-4">
         <button class="mode-card" data-mode="vocab">
           <div class="mode-icon-box">${I("bookOpen", 20)}</div>
-          <h3>Trắc nghiệm Từ vựng & Pinyin</h3>
-          <p>Luyện phản xạ Hán tự ↔ Nghĩa Việt ↔ Pinyin có phát âm chuẩn kèm câu ví dụ.</p>
-          <span class="badge badge-red">8 câu / lượt</span>
+          <h3>Trắc nghiệm Từ vựng</h3>
+          <p>Hán tự ↔ Nghĩa Việt ↔ Pinyin có phát âm chuẩn.</p>
+          <span class="badge badge-red">8 câu</span>
+        </button>
+
+        <button class="mode-card" data-mode="typing">
+          <div class="mode-icon-box indigo">${I("keyboard", 20)}</div>
+          <h3>Gõ Pinyin nhớ từ</h3>
+          <p>Tự gõ Pinyin (không dấu vẫn chấm đúng) kiểu Skritter.</p>
+          <span class="badge badge-indigo">Active Recall</span>
         </button>
 
         <button class="mode-card" data-mode="listen">
           <div class="mode-icon-box amber">${I("headphones", 20)}</div>
-          <h3>Luyện Nghe phát âm (TTS)</h3>
-          <p>Nghe giọng đọc tiếng Trung (1.0× & 0.65×) và nhận diện mặt chữ, ý nghĩa.</p>
+          <h3>Luyện Nghe phát âm</h3>
+          <p>Nghe giọng đọc (1.0× & 0.65×) chọn mặt chữ & nghĩa.</p>
           <span class="badge badge-amber">8 câu nghe</span>
         </button>
 
         <button class="mode-card" data-mode="tones">
           <div class="mode-icon-box jade">${I("music", 20)}</div>
-          <h3>Phân biệt 4 Thanh điệu (ˉ ˊ ˇ ˋ)</h3>
-          <p>Rèn tai nghe chuẩn xác 4 thanh điệu tiếng Trung (<span class="pinyin-text">mā / má / mǎ / mà</span>...).</p>
+          <h3>Phân biệt 4 Thanh điệu</h3>
+          <p>Rèn tai nghe chuẩn <span class="pinyin-text">mā / má / mǎ / mà</span>.</p>
           <span class="badge badge-jade">Nhập môn</span>
         </button>
+      </div>
 
+      <div class="practice-section-title">${I("puzzle", 16)} 3. Ngữ pháp, Đọc hiểu & Phân biệt</div>
+      <div class="grid-3">
         <button class="mode-card" data-mode="cloze">
           <div class="mode-icon-box indigo">${I("puzzle", 20)}</div>
           <h3>Điền từ vào chỗ trống</h3>
-          <p>Thực hành lượng từ, trợ từ (的/地/得, 了/过), câu chữ 把/被, so sánh 比, liên từ HSK 1–3.</p>
+          <p>Trợ từ (的/地/得, 了/过), câu chữ 把/被, so sánh 比, liên từ HSK 1–3.</p>
           <span class="badge badge-indigo">Ngữ pháp trọng tâm</span>
         </button>
 
         <button class="mode-card" data-mode="scramble">
           <div class="mode-icon-box indigo">${I("shuffle", 20)}</div>
           <h3>Sắp xếp câu hoàn chỉnh</h3>
-          <p>Ghép các thẻ từ thành câu đúng trật tự ngữ pháp tiếng Trung (thời gian, địa điểm, câu phức).</p>
+          <p>Ghép thẻ từ đúng trật tự ngữ pháp tiếng Trung (thời gian, địa điểm, câu phức).</p>
           <span class="badge badge-indigo">Tư duy đặt câu</span>
         </button>
 
         <button class="mode-card" data-mode="reading">
           <div class="mode-icon-box jade">${I("fileText", 20)}</div>
           <h3>Đọc hiểu (Chạm từ tra ngay)</h3>
-          <p>Đọc đoạn văn HSK 1–3, chạm trực tiếp từng từ để xem Pinyin, Hán–Việt & nghĩa ngay lập tức.</p>
+          <p>Chạm trực tiếp từng từ trong đoạn văn để xem Pinyin, Hán–Việt & nghĩa.</p>
           <span class="badge badge-jade">${window.HANYU_DATA.READING_PASSAGES.length} bài đọc</span>
         </button>
 
@@ -861,29 +886,9 @@ window.HANYU_PRACTICE = (function () {
         <button class="mode-card" data-mode="similar">
           <div class="mode-icon-box">${I("eye", 20)}</div>
           <h3>Phân biệt chữ gần giống</h3>
-          <p>Tránh nhầm lẫn tai hại: 买/卖, 喝/渴, 日/目, 人/入/八, 午/牛, 请/清/情/晴, 未/末.</p>
+          <p>Tránh nhầm lẫn: 买/卖, 喝/渴, 日/目, 人/入/八, 午/牛, 请/清/情/晴, 未/末.</p>
           <span class="badge badge-red">12 nhóm chữ</span>
         </button>
-
-        <button class="mode-card" data-mode="typing">
-          <div class="mode-icon-box indigo">${I("keyboard", 20)}</div>
-          <h3>Gõ Pinyin nhớ từ</h3>
-          <p>Tự gõ Pinyin (không cần dấu vẫn tính đúng) để kích hoạt trí nhớ chủ động như Skritter.</p>
-          <span class="badge badge-indigo">Active Recall</span>
-        </button>
-      </div>
-
-      <div class="card" style="margin-top: 18px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px; border-left:4px solid var(--accent);">
-        <div>
-          <h3 class="card-title title-with-ico">${I("timer", 18)} Thi thử HSK có bấm giờ (Thang 200 điểm · Đạt ≥ 120)</h3>
-          <p class="muted-text" style="margin:4px 0 0;">Mô phỏng đề thi thật 8 phút gồm 3 phần: Nghe → Đọc hiểu / Từ vựng → Ngữ pháp & Sắp xếp câu.</p>
-        </div>
-        <div class="btn-row">
-          <button class="btn btn-jade btn-sm" data-mock-lvl="HSK1">Thi thử HSK 1</button>
-          <button class="btn btn-indigo btn-sm" data-mock-lvl="HSK2">Thi thử HSK 2</button>
-          <button class="btn btn-primary btn-sm" data-mock-lvl="HSK3">Thi thử HSK 3</button>
-          <button class="btn btn-outline btn-sm" data-mode="mixed">Đề tự do</button>
-        </div>
       </div>
 
       ${

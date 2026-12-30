@@ -153,177 +153,197 @@ window.HANYU_UI = (function () {
     const py = (p) => window.HANYU_DATA.colorizePinyinHtml(p, toneEnabled);
 
     container.innerHTML = `
-      <section class="hero-banner">
-        <div>
-          <h2>你好！Chào mừng đến với Tiếng Trung San San</h2>
-          <p>Học tiếng Trung bài bản theo 3 giáo án riêng biệt <strong>HSK 1 · HSK 2 · HSK 3</strong> (mỗi giáo án 5 bài học đầy đủ Từ vựng, Hội thoại, Ngữ pháp, Luyện tập & Tập viết chữ Hán) kèm từ điển Hán–Việt & chiết tự.</p>
-          <div class="btn-row">
-            <button class="btn btn-primary btn-lg" id="heroStartHsk1">${HB(1)} Vào Giáo án HSK 1</button>
-            <button class="btn btn-outline btn-lg" id="heroStartHsk2" style="background:rgba(255,255,255,0.12); color:#fff; border-color:rgba(255,255,255,0.3);">${HB(2)} Giáo án HSK 2</button>
-            <button class="btn btn-outline btn-lg" id="heroStartHsk3" style="background:rgba(255,255,255,0.12); color:#fff; border-color:rgba(255,255,255,0.3);">${HB(3)} Giáo án HSK 3</button>
-          </div>
+      <!-- 1. HERO SEARCH & BẮT ĐẦU NHANH (PHONG CÁCH HANZII × HELLOCHINESE) -->
+      <section class="hero-hanzii">
+        <h2>你好！Học tiếng Trung cùng Tiếng Trung San San</h2>
+        <p>Tra từ điển Hán–Việt, học theo 3 giáo án riêng <strong>HSK 1 · HSK 2 · HSK 3</strong> và rèn trọn bộ 4 kỹ năng Nghe – Nói – Đọc – Viết.</p>
+        <div class="hanzii-search-bar">
+          <span style="color:var(--text-soft); display:inline-grid; place-items:center;">${I("search", 18)}</span>
+          <input type="text" id="dashQuickDictInput" placeholder="Nhập chữ Hán (学习), Pinyin, nghĩa Việt hoặc Hán–Việt..." autocomplete="off" />
+          <button type="button" class="btn btn-primary btn-sm" id="dashQuickDictBtn">Tra từ</button>
+        </div>
+        <div class="chip-row">
+          <span class="muted-text" style="font-size:12px; align-self:center;">Từ khóa:</span>
+          ${["学习", "你好", "谢谢", "把", "比", "茶", "爱"]
+            .map((w) => `<button type="button" class="chip" data-dash-dict="${w}" lang="zh-Hans">${w}</button>`)
+            .join("")}
+          <button type="button" class="chip" id="dashOpenCompareChip">Phân biệt từ ⇄</button>
+        </div>
+        <div class="btn-row" style="justify-content:center;">
+          <button class="btn btn-primary" id="heroStartHsk1">${HB(1)} Học Giáo án HSK 1</button>
+          <button class="btn btn-outline" id="heroStartHsk2">${HB(2)} Giáo án HSK 2</button>
+          <button class="btn btn-outline" id="heroStartHsk3">${HB(3)} Giáo án HSK 3</button>
+          <button class="btn btn-soft" id="dashGoFoundations">${I("music", 15)} Nhập môn Pinyin</button>
         </div>
       </section>
 
-      <!-- Thanh tra cứu Từ điển nhanh kiểu Hanzii + Lịch học T2->CN -->
-      <div class="grid-2" style="margin-bottom:20px; align-items:stretch;">
-        <div class="card" style="display:flex; flex-direction:column; justify-content:space-between; gap:10px;">
-          <div>
-            <h3 class="card-title title-with-ico" style="margin-bottom:8px;">${I("search", 17)} Tra từ điển Hán–Việt & Chiết tự nhanh</h3>
-            <div class="hanzii-search-bar" style="padding:4px 6px 4px 14px;">
-              <input type="text" id="dashQuickDictInput" placeholder="Nhập chữ Hán (学习), Pinyin, Hán–Việt..." autocomplete="off" />
-              <button type="button" class="btn btn-primary btn-sm" id="dashQuickDictBtn">Tra từ</button>
+      <!-- 2. BỐ CỤC 2 CỘT HIỆU QUẢ (GIỐNG HANZII) -->
+      <div class="dash-hub-grid">
+        <!-- Cột trái: Giáo án HSK 1-2-3 + Luyện 4 kỹ năng + Chỉ số -->
+        <div class="dash-col">
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title title-with-ico">${I("compass", 18)} Lộ trình 3 Giáo án HSK riêng biệt</h3>
+              <span class="badge badge-indigo">15 bài học</span>
+            </div>
+            <div class="grid-3">
+              ${["HSK1", "HSK2", "HSK3"]
+                .map((cid) => {
+                  const c = window.HANYU_SYLLABUS.COURSES[cid];
+                  const p = window.HANYU_SYLLABUS_VIEW.getCourseProgress(cid);
+                  return `
+                    <button class="dash-course-card" data-open-course="${cid.toLowerCase()}" style="padding:14px;">
+                      <div>
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                          <span class="title-with-ico">${HB(c.levelNum)} <strong style="font-size:13px;">${c.code}</strong></span>
+                          <span style="font-size:11.5px; font-weight:700; color:var(--jade);">${p.done}/${p.total}</span>
+                        </div>
+                        <h3 style="margin:0 0 4px; font-size:14.5px; font-weight:800;">${esc(c.title.replace(/^Giáo án HSK \d+\s*—\s*/, ""))}</h3>
+                      </div>
+                      <div>
+                        <div class="rank-progress-track" style="margin-bottom:6px;">
+                          <div class="rank-progress-fill" style="width:${p.pct}%"></div>
+                        </div>
+                        <div style="font-size:12px; font-weight:700; color:var(--navy);">Mở giáo án →</div>
+                      </div>
+                    </button>`;
+                })
+                .join("")}
             </div>
           </div>
-          <div class="chip-row" style="margin:0;">
-            ${["学习", "你好", "谢谢", "把", "比", "茶", "爱"]
-              .map((w) => `<button type="button" class="chip" data-dash-dict="${w}" lang="zh-Hans">${w}</button>`)
-              .join("")}
-            <button type="button" class="chip" id="dashOpenCompareChip">Phân biệt từ ⇄</button>
+
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title title-with-ico">${I("target", 18)} Luyện nhanh 4 kỹ năng</h3>
+            </div>
+            <div class="skill-mini-grid">
+              <button class="skill-mini-card" data-dash-nav="practice">
+                <div class="mode-icon-box indigo" style="margin:0; flex-shrink:0;">${I("clipboard", 19)}</div>
+                <div><strong>Bài tập & Thi thử HSK</strong><span>Nghe, Đọc, Ngữ pháp, Bấm giờ</span></div>
+              </button>
+              <button class="skill-mini-card" data-dash-nav="speaking">
+                <div class="mode-icon-box amber" style="margin:0; flex-shrink:0;">${I("mic", 19)}</div>
+                <div><strong>Luyện nói (Micro)</strong><span>Nghe mẫu & chấm phát âm %</span></div>
+              </button>
+              <button class="skill-mini-card" data-dash-nav="writing">
+                <div class="mode-icon-box" style="margin:0; flex-shrink:0;">${I("pen", 19)}</div>
+                <div><strong>Tập viết chữ Hán</strong><span>Chấm chuẩn từng nét bút thuận</span></div>
+              </button>
+              <button class="skill-mini-card" data-dash-nav="flashcards">
+                <div class="mode-icon-box jade" style="margin:0; flex-shrink:0;">${I("layers", 19)}</div>
+                <div><strong>Flashcard SRS</strong><span>Ghi nhớ ngắt quãng lâu dài</span></div>
+              </button>
+            </div>
+          </div>
+
+          <div class="grid-4" style="gap:10px;">
+            <div class="kpi-card" style="padding:13px;">
+              <div class="kpi-label">Đã luyện</div>
+              <div class="kpi-value" style="font-size:22px;">${stats.totalAnswered || 0}</div>
+              <div class="kpi-sub">Đúng <strong style="color:var(--jade);">${acc}%</strong></div>
+            </div>
+            <div class="kpi-card" style="padding:13px;">
+              <div class="kpi-label">Từ SRS</div>
+              <div class="kpi-value" style="font-size:22px; color:var(--jade);">${masteredVocab}<span style="font-size:13px; color:var(--text-soft);">/${allVocab.length}</span></div>
+              <div class="kpi-sub">Đã ghi nhớ</div>
+            </div>
+            <div class="kpi-card" style="padding:13px;">
+              <div class="kpi-label">Chữ viết</div>
+              <div class="kpi-value" style="font-size:22px; color:var(--accent);">${writingCount}<span style="font-size:13px; color:var(--text-soft);">/${window.HANYU_DATA.WRITING_CHARS.length}</span></div>
+              <div class="kpi-sub">Thuộc bút thuận</div>
+            </div>
+            <div class="kpi-card" style="padding:13px;">
+              <div class="kpi-label">Lỗi cần ôn</div>
+              <div class="kpi-value" style="font-size:22px; color:${mistakes.length ? "var(--danger)" : "var(--jade)"};">${mistakes.length}</div>
+              <div class="kpi-sub">Sổ lỗi sai</div>
+            </div>
           </div>
         </div>
 
-        <div class="card">
-          <div class="card-header" style="margin-bottom:4px;">
-            <h3 class="card-title title-with-ico">${I("flame", 17)} Mỗi ngày một bước (Tuần này)</h3>
-            <span class="badge badge-jade">Chuỗi ${stats.streak || 0} ngày</span>
-          </div>
-          <div class="week-streak-row">
-            ${(() => {
-              const studied = new Set(stats.studyDates || []);
-              if (stats.lastStudyDate) studied.add(stats.lastStudyDate);
-              const now = new Date();
-              const dayOfWeek = now.getDay(); // 0=CN..6=T7
-              const mondayOffset = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
-              const labels = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
-              const todayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
-              return labels
-                .map((lbl, i) => {
-                  const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + mondayOffset + i);
-                  const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-                  const isDone = studied.has(key);
-                  const isToday = key === todayKey;
-                  return `<div class="week-day-pill ${isDone ? "done" : ""} ${isToday ? "today" : ""}">
-                    <span>${lbl}</span>
-                    <span class="week-day-dot">${isDone ? "✓" : ""}</span>
-                  </div>`;
-                })
-                .join("");
-            })()}
-          </div>
-          ${window.HANYU_EXTRAS_VIEW ? window.HANYU_EXTRAS_VIEW.renderHeatmapHtml() : ""}
-        </div>
-      </div>
-
-      <div class="grid-4" style="margin-bottom:20px;">
-        <div class="kpi-card">
-          <div class="kpi-label">Câu đã luyện tập</div>
-          <div class="kpi-value">${stats.totalAnswered || 0}</div>
-          <div class="kpi-sub">Độ chính xác: <strong style="color:var(--jade);">${acc}%</strong></div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Từ vựng ghi nhớ (SRS)</div>
-          <div class="kpi-value" style="color:var(--jade);">${masteredVocab}<span style="font-size:15px; color:var(--text-soft);">/${allVocab.length}</span></div>
-          <div class="kpi-sub">Học qua Quiz & Flashcard</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Chữ Hán đã viết thạo</div>
-          <div class="kpi-value" style="color:var(--accent);">${writingCount}<span style="font-size:15px; color:var(--text-soft);">/${window.HANYU_DATA.WRITING_CHARS.length}</span></div>
-          <div class="kpi-sub">Luyện trên lưới 米字格</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Sổ lỗi sai cần ôn</div>
-          <div class="kpi-value" style="color:${mistakes.length ? "var(--danger)" : "var(--jade)"};">${mistakes.length}</div>
-          <div class="kpi-sub">${mistakes.length ? "Bấm bên dưới để xử lý ngay" : "Tuyệt vời! Chưa có lỗi tồn"}</div>
-        </div>
-      </div>
-
-      <!-- 3 Giáo án HSK riêng biệt -->
-      <div class="card" style="margin-bottom:20px;">
-        <div class="card-header">
-          <h3 class="card-title title-with-ico">${I("compass", 18)} 3 Giáo án học riêng biệt: HSK 1 · HSK 2 · HSK 3</h3>
-          <button class="btn btn-soft btn-sm" id="dashGoFoundations">${I("music", 15)} Nhập môn & Pinyin</button>
-        </div>
-        <div class="grid-3">
-          ${["HSK1", "HSK2", "HSK3"]
-            .map((cid) => {
-              const c = window.HANYU_SYLLABUS.COURSES[cid];
-              const p = window.HANYU_SYLLABUS_VIEW.getCourseProgress(cid);
-              return `
-                <button class="dash-course-card" data-open-course="${cid.toLowerCase()}">
-                  <div>
-                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-                      <span class="title-with-ico">${HB(c.levelNum)} <strong style="font-size:13px;">Giáo án ${c.code}</strong></span>
-                      <span style="font-size:12px; font-weight:700; color:var(--jade);">${p.done}/${p.total} bài</span>
-                    </div>
-                    <h3 style="margin:0 0 6px; font-size:16px; font-weight:800;">${esc(c.title.replace(/^Giáo án HSK \d+\s*—\s*/, ""))}</h3>
-                    <p class="muted-text" style="margin:0; font-size:13px;">${esc(c.subtitle)}</p>
-                  </div>
-                  <div>
-                    <div class="rank-progress-track" style="margin-bottom:8px;">
-                      <div class="rank-progress-fill" style="width:${p.pct}%"></div>
-                    </div>
-                    <div style="font-size:12.5px; font-weight:700; color:var(--accent);">Mở giáo án ${c.code} (5 bài học) →</div>
-                  </div>
-                </button>`;
-            })
-            .join("")}
-        </div>
-      </div>
-
-      <div class="grid-2" style="margin-bottom:20px; align-items:start;">
-        <!-- Sổ lỗi sai -->
-        <div class="card">
-          <div class="card-header">
-            <h3 class="card-title title-with-ico">${I("bookmark", 17)} Sổ lỗi sai gần đây (${mistakes.length})</h3>
-            ${mistakes.length ? `<button class="btn btn-primary btn-sm" id="dashReviewMistakes">Ôn ngay →</button>` : ""}
-          </div>
-          ${
-            mistakes.length
-              ? mistakes
-                  .slice(0, 5)
-                  .map(
-                    (m) => `
-                  <div class="vocab-row">
-                    <div>
-                      <div style="font-weight:700;">${esc(m.hanzi || m.answer)} <span class="badge badge-red">Sai ${m.wrongCount} lần</span></div>
-                      <div class="muted-text" style="font-size:12.5px;">Đáp án: <strong>${esc(m.answer)}</strong> ${m.pinyin ? `(${py(m.pinyin)})` : ""}</div>
-                    </div>
-                    <button class="icon-btn" data-dash-speak="${esc(m.hanzi || m.answer)}" title="Nghe">${I("volume", 15)}</button>
-                  </div>`
-                  )
-                  .join("")
-              : `<div class="muted-text" style="padding:14px 0;">Chưa có lỗi sai nào được ghi nhận. Khi bạn làm sai bất kỳ câu nào, hệ thống sẽ tự gom về đây để bạn ôn lại!</div>`
-          }
-        </div>
-
-        <!-- Lịch sử làm bài -->
-        <div class="card">
-          <div class="card-header">
-            <h3 class="card-title title-with-ico">${I("barChart", 17)} Kết quả luyện tập gần đây</h3>
-          </div>
-          ${
-            history.length
-              ? history
-                  .slice(0, 5)
-                  .map((h) => {
-                    const p = Math.round((h.score / Math.max(1, h.total)) * 100);
-                    return `
-                    <div class="vocab-row">
-                      <div>
-                        <div style="font-weight:700; font-size:13.5px;">${esc(h.title)}</div>
-                        <div class="muted-text" style="font-size:12px;">${new Date(h.at).toLocaleString("vi-VN")}</div>
-                      </div>
-                      <span class="badge ${p >= 80 ? "badge-jade" : p >= 50 ? "badge-amber" : "badge-red"}">${h.score}/${h.total} (${p}%)</span>
+        <!-- Cột phải: Chuỗi ngày học + Sổ lỗi sai + Kết quả gần đây -->
+        <div class="dash-col">
+          <div class="card">
+            <div class="card-header" style="margin-bottom:4px;">
+              <h3 class="card-title title-with-ico">${I("flame", 17)} Mỗi ngày một bước</h3>
+              <span class="badge badge-jade">Chuỗi ${stats.streak || 0} ngày</span>
+            </div>
+            <div class="week-streak-row">
+              ${(() => {
+                const studied = new Set(stats.studyDates || []);
+                if (stats.lastStudyDate) studied.add(stats.lastStudyDate);
+                const now = new Date();
+                const dayOfWeek = now.getDay();
+                const mondayOffset = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+                const labels = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
+                const todayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+                return labels
+                  .map((lbl, i) => {
+                    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + mondayOffset + i);
+                    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+                    const isDone = studied.has(key);
+                    const isToday = key === todayKey;
+                    return `<div class="week-day-pill ${isDone ? "done" : ""} ${isToday ? "today" : ""}">
+                      <span>${lbl}</span>
+                      <span class="week-day-dot">${isDone ? "✓" : ""}</span>
                     </div>`;
                   })
-                  .join("")
-              : `<div class="muted-text" style="padding:14px 0;">Bạn chưa hoàn thành phiên luyện tập nào hôm nay. Hãy bắt đầu 1 lượt bài tập 5 phút nhé!</div>`
-          }
+                  .join("");
+              })()}
+            </div>
+            ${window.HANYU_EXTRAS_VIEW ? window.HANYU_EXTRAS_VIEW.renderHeatmapHtml() : ""}
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title title-with-ico">${I("bookmark", 17)} Sổ lỗi sai (${mistakes.length})</h3>
+              ${mistakes.length ? `<button class="btn btn-primary btn-sm" id="dashReviewMistakes">Ôn ngay →</button>` : ""}
+            </div>
+            ${
+              mistakes.length
+                ? mistakes
+                    .slice(0, 4)
+                    .map(
+                      (m) => `
+                    <div class="vocab-row" style="padding:9px 2px;">
+                      <div>
+                        <div style="font-weight:700; font-size:14px;" lang="zh-Hans">${esc(m.hanzi || m.answer)} <span class="badge badge-red">×${m.wrongCount}</span></div>
+                        <div class="muted-text" style="font-size:12px;">Đúng: <strong>${esc(m.answer)}</strong> ${m.pinyin ? `(${py(m.pinyin)})` : ""}</div>
+                      </div>
+                      <button class="icon-btn" style="width:30px; height:30px;" data-dash-speak="${esc(m.hanzi || m.answer)}" title="Nghe">${I("volume", 14)}</button>
+                    </div>`
+                    )
+                    .join("")
+                : `<div class="muted-text" style="font-size:13px;">Chưa có lỗi sai tồn đọng. Tuyệt vời!</div>`
+            }
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title title-with-ico">${I("barChart", 17)} Kết quả gần đây</h3>
+            </div>
+            ${
+              history.length
+                ? history
+                    .slice(0, 4)
+                    .map((h) => {
+                      const p = Math.round((h.score / Math.max(1, h.total)) * 100);
+                      return `
+                      <div class="vocab-row" style="padding:8px 2px;">
+                        <div style="min-width:0;">
+                          <div style="font-weight:700; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(h.title)}</div>
+                          <div class="muted-text" style="font-size:11.5px;">${new Date(h.at).toLocaleDateString("vi-VN")}</div>
+                        </div>
+                        <span class="badge ${p >= 80 ? "badge-jade" : p >= 50 ? "badge-amber" : "badge-red"}">${h.score}/${h.total}</span>
+                      </div>`;
+                    })
+                    .join("")
+                : `<div class="muted-text" style="font-size:13px;">Chưa có bài làm hoàn chỉnh nào.</div>`
+            }
+          </div>
         </div>
       </div>
 
-      <!-- Tra cứu nhanh kho từ vựng -->
+      <!-- 3. TRA CỨU NHANH KHO TỪ VỰNG -->
       <div class="card">
         <div class="card-header" style="flex-wrap:wrap;">
           <h3 class="card-title title-with-ico">${I("search", 17)} Kho từ vựng tích hợp (<span id="dictCountLabel">${filteredVocab.length}</span> từ)</h3>
@@ -422,6 +442,9 @@ window.HANYU_UI = (function () {
 
     container.querySelectorAll("[data-open-course]").forEach((btn) => {
       btn.addEventListener("click", () => navigate(btn.dataset.openCourse));
+    });
+    container.querySelectorAll("[data-dash-nav]").forEach((btn) => {
+      btn.addEventListener("click", () => navigate(btn.dataset.dashNav));
     });
 
     const revM = container.querySelector("#dashReviewMistakes");
