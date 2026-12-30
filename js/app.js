@@ -156,7 +156,7 @@ window.HANYU_UI = (function () {
       <section class="hero-banner">
         <div>
           <h2>你好！Chào mừng đến với Tiếng Trung San San</h2>
-          <p>Học tiếng Trung bài bản theo 3 giáo án riêng biệt <strong>HSK 1 · HSK 2 · HSK 3</strong> (mỗi giáo án 5 bài học đầy đủ Từ vựng, Hội thoại, Ngữ pháp, Luyện tập & Tập viết chữ Hán) kết hợp Gia sư Gemini AI.</p>
+          <p>Học tiếng Trung bài bản theo 3 giáo án riêng biệt <strong>HSK 1 · HSK 2 · HSK 3</strong> (mỗi giáo án 5 bài học đầy đủ Từ vựng, Hội thoại, Ngữ pháp, Luyện tập & Tập viết chữ Hán) kèm từ điển Hán–Việt & chiết tự.</p>
           <div class="btn-row">
             <button class="btn btn-primary btn-lg" id="heroStartHsk1">${HB(1)} Vào Giáo án HSK 1</button>
             <button class="btn btn-outline btn-lg" id="heroStartHsk2" style="background:rgba(255,255,255,0.12); color:#fff; border-color:rgba(255,255,255,0.3);">${HB(2)} Giáo án HSK 2</button>
@@ -164,6 +164,55 @@ window.HANYU_UI = (function () {
           </div>
         </div>
       </section>
+
+      <!-- Thanh tra cứu Từ điển nhanh kiểu Hanzii + Lịch học T2->CN -->
+      <div class="grid-2" style="margin-bottom:20px; align-items:stretch;">
+        <div class="card" style="display:flex; flex-direction:column; justify-content:space-between; gap:10px;">
+          <div>
+            <h3 class="card-title title-with-ico" style="margin-bottom:8px;">${I("search", 17)} Tra từ điển Hán–Việt & Chiết tự nhanh</h3>
+            <div class="hanzii-search-bar" style="padding:4px 6px 4px 14px;">
+              <input type="text" id="dashQuickDictInput" placeholder="Nhập chữ Hán (学习), Pinyin, Hán–Việt..." autocomplete="off" />
+              <button type="button" class="btn btn-primary btn-sm" id="dashQuickDictBtn">Tra từ</button>
+            </div>
+          </div>
+          <div class="chip-row" style="margin:0;">
+            ${["学习", "你好", "谢谢", "把", "比", "茶", "爱"]
+              .map((w) => `<button type="button" class="chip" data-dash-dict="${w}" lang="zh-Hans">${w}</button>`)
+              .join("")}
+            <button type="button" class="chip" id="dashOpenCompareChip">Phân biệt từ ⇄</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header" style="margin-bottom:4px;">
+            <h3 class="card-title title-with-ico">${I("flame", 17)} Mỗi ngày một bước (Tuần này)</h3>
+            <span class="badge badge-jade">Chuỗi ${stats.streak || 0} ngày</span>
+          </div>
+          <div class="week-streak-row">
+            ${(() => {
+              const studied = new Set(stats.studyDates || []);
+              if (stats.lastStudyDate) studied.add(stats.lastStudyDate);
+              const now = new Date();
+              const dayOfWeek = now.getDay(); // 0=CN..6=T7
+              const mondayOffset = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+              const labels = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
+              const todayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+              return labels
+                .map((lbl, i) => {
+                  const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + mondayOffset + i);
+                  const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+                  const isDone = studied.has(key);
+                  const isToday = key === todayKey;
+                  return `<div class="week-day-pill ${isDone ? "done" : ""} ${isToday ? "today" : ""}">
+                    <span>${lbl}</span>
+                    <span class="week-day-dot">${isDone ? "✓" : ""}</span>
+                  </div>`;
+                })
+                .join("");
+            })()}
+          </div>
+        </div>
+      </div>
 
       <div class="grid-4" style="margin-bottom:20px;">
         <div class="kpi-card">
@@ -312,12 +361,14 @@ window.HANYU_UI = (function () {
         ? items
             .slice(0, 50)
             .map(
-              (w) => `
+              (w) => {
+                const hv = window.HANYU_HANZII ? window.HANYU_HANZII.getHanViet(w.hanzi) : "";
+                return `
               <div class="vocab-row">
                 <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
-                  <div class="vocab-hanzi">${esc(w.hanzi)}</div>
+                  <div class="vocab-hanzi" lang="zh-Hans">${esc(w.hanzi)}</div>
                   <div>
-                    <div>${py(w.pinyin)} · <strong>${esc(w.meaning)}</strong> <span class="badge">${esc(w.level)}</span></div>
+                    <div>${py(w.pinyin)} ${hv ? `<span class="dict-hv-mini">[${esc(hv)}]</span>` : ""} · <strong>${esc(w.meaning)}</strong> <span class="badge">${esc(w.level)}</span></div>
                     ${w.example ? `<div class="muted-text" style="font-size:12.5px;">${esc(w.example)} — ${esc(w.exVi || "")}</div>` : ""}
                   </div>
                 </div>
@@ -325,7 +376,8 @@ window.HANYU_UI = (function () {
                   <button class="icon-btn" data-dash-speak="${esc(w.hanzi)}" title="Phát âm">${I("volume", 15)}</button>
                   <button class="icon-btn" data-dash-detail="${esc(w.id)}" title="Xem chi tiết">${I("info", 15)}</button>
                 </div>
-              </div>`
+              </div>`;
+              }
             )
             .join("")
         : `<div class="muted-text" style="padding:18px; text-align:center;">Không tìm thấy từ vựng phù hợp.</div>`;
@@ -347,6 +399,25 @@ window.HANYU_UI = (function () {
     container.querySelector("#heroStartHsk2").addEventListener("click", () => navigate("hsk2"));
     container.querySelector("#heroStartHsk3").addEventListener("click", () => navigate("hsk3"));
     container.querySelector("#dashGoFoundations").addEventListener("click", () => navigate("foundations"));
+
+    const qdInput = container.querySelector("#dashQuickDictInput");
+    const runQuickDict = () => {
+      const val = (qdInput.value || "").trim();
+      window.HANYU_DICT.openSearch(val || "学习", "word");
+      navigate("dictionary");
+    };
+    container.querySelector("#dashQuickDictBtn").addEventListener("click", runQuickDict);
+    qdInput.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); runQuickDict(); } });
+    container.querySelectorAll("[data-dash-dict]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        window.HANYU_DICT.openSearch(btn.dataset.dashDict, "word");
+        navigate("dictionary");
+      });
+    });
+    container.querySelector("#dashOpenCompareChip").addEventListener("click", () => {
+      window.HANYU_DICT.openSearch("", "compare");
+      navigate("dictionary");
+    });
 
     container.querySelectorAll("[data-open-course]").forEach((btn) => {
       btn.addEventListener("click", () => navigate(btn.dataset.openCourse));
@@ -383,15 +454,17 @@ window.HANYU_UI = (function () {
     const py = (p) => window.HANYU_DATA.colorizePinyinHtml(p, toneOn);
     const firstHan = (word.hanzi.match(/[\u4e00-\u9fff]/) || [""])[0];
 
+    const hv = window.HANYU_HANZII ? window.HANYU_HANZII.getHanViet(word.hanzi) : "";
     title.textContent = `${word.hanzi} · ${word.level || "Từ vựng"}`;
     body.innerHTML = `
       <div style="text-align:center; margin-bottom:14px;">
-        <div style="font-family:var(--font-zh); font-size:58px; line-height:1.15;">${esc(word.hanzi)}</div>
-        <div style="font-size:21px; margin-top:4px;">${py(word.pinyin)}</div>
-        <div style="font-size:18px; font-weight:800; color:var(--accent); margin-top:4px;">${esc(word.meaning)}</div>
+        <div lang="zh-Hans" style="font-family:var(--font-zh); font-size:58px; line-height:1.15; color:var(--accent);">${esc(word.hanzi)}</div>
+        <div style="font-size:21px; margin-top:4px;">${py(word.pinyin)} ${hv ? `<span class="dict-hv-badge" style="vertical-align:middle;">${esc(hv)}</span>` : ""}</div>
+        <div style="font-size:18px; font-weight:800; margin-top:4px;">${esc(word.meaning)}</div>
         <div class="btn-row" style="justify-content:center; margin-top:10px;">
           <button class="btn btn-primary btn-sm" id="wmSpeak">${I("volume", 15)} Phát âm</button>
           <button class="btn btn-outline btn-sm" id="wmSpeakSlow">${I("gauge", 15)} Chậm (0.65×)</button>
+          <button class="btn btn-soft btn-sm" id="wmOpenDict">${I("search", 15)} Chiết tự</button>
           ${firstHan ? `<button class="btn btn-soft btn-sm" id="wmWrite">${I("pen", 15)} Tập viết “${esc(firstHan)}”</button>` : ""}
         </div>
       </div>
@@ -411,6 +484,14 @@ window.HANYU_UI = (function () {
 
     body.querySelector("#wmSpeak").addEventListener("click", () => window.HANYU_SPEECH.speak(word.hanzi));
     body.querySelector("#wmSpeakSlow").addEventListener("click", () => window.HANYU_SPEECH.speak(word.hanzi, { slow: true }));
+    const od = body.querySelector("#wmOpenDict");
+    if (od) {
+      od.addEventListener("click", () => {
+        closeWordModal();
+        window.HANYU_DICT.openSearch(word.hanzi, "hanzi");
+        navigate("dictionary");
+      });
+    }
     const wr = body.querySelector("#wmWrite");
     if (wr) {
       wr.addEventListener("click", () => {
@@ -482,6 +563,8 @@ window.HANYU_UI = (function () {
       window.HANYU_SYLLABUS_VIEW.renderCourse(container, "HSK2");
     } else if (viewName === "hsk3") {
       window.HANYU_SYLLABUS_VIEW.renderCourse(container, "HSK3");
+    } else if (viewName === "dictionary") {
+      window.HANYU_DICT.render(container);
     } else if (viewName === "foundations") {
       window.HANYU_STUDY.renderFoundations(container);
     } else if (viewName === "practice") {

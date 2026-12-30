@@ -36,7 +36,8 @@ window.HANYU_STORE = (function () {
         totalAnswered: 0,
         totalCorrect: 0,
         writingMastered: [], // mảng ký tự đã đánh dấu thuộc nét
-        completedLessons: [] // mảng ID bài học đã hoàn thành trong Giáo án HSK 1/2/3
+        completedLessons: [], // mảng ID bài học đã hoàn thành trong Giáo án HSK 1/2/3
+        studyDates: [] // các ngày YYYY-MM-DD đã học để hiển thị lịch T2 -> CN
       },
       // SRS map: wordId -> { box: 0..5, nextReview: timestampMs, correct: n, wrong: n }
       srs: {},
@@ -201,6 +202,11 @@ window.HANYU_STORE = (function () {
         state.stats.streak = 1;
       }
       state.stats.lastStudyDate = today;
+    }
+    if (!Array.isArray(state.stats.studyDates)) state.stats.studyDates = [];
+    if (!state.stats.studyDates.includes(today)) {
+      state.stats.studyDates.push(today);
+      if (state.stats.studyDates.length > 60) state.stats.studyDates = state.stats.studyDates.slice(-60);
     }
 
     // Cập nhật SRS nếu gắn với từ vựng

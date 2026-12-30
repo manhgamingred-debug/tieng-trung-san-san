@@ -64,13 +64,14 @@ window.HANYU_SYLLABUS_VIEW = (function () {
             </div>
             <div>
               ${words
-                .map(
-                  (w, idx) => `
+                .map((w, idx) => {
+                  const hv = window.HANYU_HANZII ? window.HANYU_HANZII.getHanViet(w.hanzi) : "";
+                  return `
                   <div class="vocab-row">
                     <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
-                      <div class="vocab-hanzi" style="min-width:64px;">${esc(w.hanzi)}</div>
+                      <div class="vocab-hanzi" lang="zh-Hans" style="min-width:64px; color:var(--accent);">${esc(w.hanzi)}</div>
                       <div>
-                        <div style="font-size:15px;">${pyHtml(w.pinyin)} · <strong>${esc(w.meaning)}</strong></div>
+                        <div style="font-size:15px;">${pyHtml(w.pinyin)} ${hv ? `<span class="dict-hv-mini">[${esc(hv)}]</span>` : ""} · <strong>${esc(w.meaning)}</strong></div>
                         ${w.example ? `<div class="muted-text" style="font-size:12.5px; margin-top:2px;">${esc(w.example)} — ${esc(w.exVi || "")}</div>` : ""}
                         ${w.tip ? `<div style="font-size:12px; color:var(--indigo); margin-top:2px;">${I("bulb", 13)} ${esc(w.tip)}</div>` : ""}
                       </div>
@@ -80,8 +81,8 @@ window.HANYU_SYLLABUS_VIEW = (function () {
                       ${w.example ? `<button class="icon-btn" data-speak-txt="${esc(w.example)}" title="Nghe câu ví dụ">${I("message", 15)}</button>` : ""}
                       <button class="icon-btn" data-write-word="${idx}" title="Tập viết chữ">${I("pen", 15)}</button>
                     </div>
-                  </div>`
-                )
+                  </div>`;
+                })
                 .join("")}
             </div>
           </div>

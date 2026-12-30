@@ -911,9 +911,9 @@ window.HANYU_STUDY = (function () {
               </div>
 
               <div style="margin:8px 0;">
-                <div style="font-family:var(--font-zh); font-size:40px; line-height:1.15;">${esc(word.hanzi)}</div>
-                <div style="font-size:21px; margin-top:4px;">${pyHtml(word.pinyin)}</div>
-                <div style="font-size:20px; font-weight:800; color:var(--accent); margin-top:6px;">${esc(word.meaning)}</div>
+                <div lang="zh-Hans" style="font-family:var(--font-zh); font-size:40px; line-height:1.15; color:var(--accent);">${esc(word.hanzi)}</div>
+                <div style="font-size:21px; margin-top:4px;">${pyHtml(word.pinyin)} ${window.HANYU_HANZII && window.HANYU_HANZII.getHanViet(word.hanzi) ? `<span class="dict-hv-badge" style="vertical-align:middle;">${esc(window.HANYU_HANZII.getHanViet(word.hanzi))}</span>` : ""}</div>
+                <div style="font-size:20px; font-weight:800; margin-top:6px;">${esc(word.meaning)}</div>
               </div>
 
               <div style="width:100%; background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:10px 12px; text-align:left; font-size:13px;">
