@@ -38,7 +38,8 @@ window.HANYU_DICT = (function () {
 
   // Trạng thái từ điển
   let query = "学习";
-  let activeTab = "word"; // word | hanzi | examples | compare
+  let activeTab = "word"; // word | hanzi | examples | compare | wiki
+  let wikiLevel = "ALL";
   let activeCharIdx = 0;
   let showRadicalPicker = false;
   let activeRadicalFilter = "";
@@ -479,6 +480,15 @@ window.HANYU_DICT = (function () {
           }
         </div>
       `;
+    } else if (activeTab === "wiki") {
+      tabBody = `
+        <div class="chip-row">
+          ${["ALL", "HSK0", "HSK1", "HSK2", "HSK3"]
+            .map((lv) => `<button type="button" class="chip ${wikiLevel === lv ? "active" : ""}" data-wiki-lvl="${lv}">${lv === "ALL" ? "Tất cả HSK 0–3" : lv === "HSK0" ? "Nhập môn" : lv}</button>`)
+            .join("")}
+        </div>
+        ${window.HANYU_EXTRAS_VIEW.renderWikiHtml(wikiLevel)}
+      `;
     } else {
       // Tab Phân biệt từ & Ngữ pháp
       tabBody = `
@@ -583,6 +593,7 @@ window.HANYU_DICT = (function () {
         <button class="tab-btn ${activeTab === "hanzi" ? "active" : ""}" data-dtab="hanzi">Hán tự & Chiết tự</button>
         <button class="tab-btn ${activeTab === "examples" ? "active" : ""}" data-dtab="examples">Ví dụ (${examples.length})</button>
         <button class="tab-btn ${activeTab === "compare" ? "active" : ""}" data-dtab="compare">Phân biệt từ (${comparisonsToShow.length})</button>
+        <button class="tab-btn ${activeTab === "wiki" ? "active" : ""}" data-dtab="wiki">Lượng từ & Sổ tay</button>
       </div>
 
       ${tabBody}
@@ -735,6 +746,25 @@ window.HANYU_DICT = (function () {
     if (hidePyBtn) hidePyBtn.addEventListener("click", () => { hideExamplePy = !hideExamplePy; render(container); });
     const hideViBtn = container.querySelector("#btnHideExVi");
     if (hideViBtn) hideViBtn.addEventListener("click", () => { hideExampleVi = !hideExampleVi; render(container); });
+
+    container.querySelectorAll("[data-wiki-lvl]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        wikiLevel = btn.dataset.wikiLvl;
+        render(container);
+      });
+    });
+    const wikiMwBtn = container.querySelector("#btnWikiMwQuiz");
+    if (wikiMwBtn) {
+      wikiMwBtn.addEventListener("click", () => {
+        window.HANYU_UI.navigate("practice", () => window.HANYU_PRACTICE.startSession("measure", { level: wikiLevel }));
+      });
+    }
+    const wikiSimBtn = container.querySelector("#btnWikiSimQuiz");
+    if (wikiSimBtn) {
+      wikiSimBtn.addEventListener("click", () => {
+        window.HANYU_UI.navigate("practice", () => window.HANYU_PRACTICE.startSession("similar", { level: wikiLevel }));
+      });
+    }
 
     // Tab Hán tự & Chiết tự: mount HanziWriter
     if (activeTab === "hanzi") {

@@ -211,6 +211,7 @@ window.HANYU_UI = (function () {
                 .join("");
             })()}
           </div>
+          ${window.HANYU_EXTRAS_VIEW ? window.HANYU_EXTRAS_VIEW.renderHeatmapHtml() : ""}
         </div>
       </div>
 
@@ -551,6 +552,8 @@ window.HANYU_UI = (function () {
     });
     const sidebar = document.getElementById("sidebar");
     if (sidebar) sidebar.classList.remove("open");
+    const sbBd = document.getElementById("sidebarBackdrop");
+    if (sbBd) sbBd.classList.remove("open");
 
     const container = document.getElementById("viewContainer");
     if (!container) return;
@@ -565,6 +568,8 @@ window.HANYU_UI = (function () {
       window.HANYU_SYLLABUS_VIEW.renderCourse(container, "HSK3");
     } else if (viewName === "dictionary") {
       window.HANYU_DICT.render(container);
+    } else if (viewName === "speaking") {
+      window.HANYU_EXTRAS_VIEW.renderSpeaking(container);
     } else if (viewName === "foundations") {
       window.HANYU_STUDY.renderFoundations(container);
     } else if (viewName === "practice") {
@@ -589,24 +594,31 @@ window.HANYU_UI = (function () {
       btn.addEventListener("click", () => navigate(btn.dataset.view));
     });
 
+    const toggleSidebar = (force) => {
+      const sb = document.getElementById("sidebar");
+      const bd = document.getElementById("sidebarBackdrop");
+      const open = force !== undefined ? force : !sb.classList.contains("open");
+      sb.classList.toggle("open", open);
+      if (bd) bd.classList.toggle("open", open);
+    };
+
     document.getElementById("mobileMenuBtn").addEventListener("click", (e) => {
       e.stopPropagation();
-      document.getElementById("sidebar").classList.toggle("open");
+      toggleSidebar();
     });
 
     const mobileClose = document.getElementById("mobileCloseBtn");
-    if (mobileClose) {
-      mobileClose.addEventListener("click", () => {
-        document.getElementById("sidebar").classList.remove("open");
-      });
-    }
+    if (mobileClose) mobileClose.addEventListener("click", () => toggleSidebar(false));
+
+    const sbBackdrop = document.getElementById("sidebarBackdrop");
+    if (sbBackdrop) sbBackdrop.addEventListener("click", () => toggleSidebar(false));
 
     document.querySelectorAll("#mobileBottomNav .mbn-item").forEach((btn) => {
       btn.addEventListener("click", (e) => {
         const target = btn.dataset.mbn;
         if (target === "menu") {
           e.stopPropagation();
-          document.getElementById("sidebar").classList.toggle("open");
+          toggleSidebar();
         } else {
           navigate(target);
         }

@@ -28,7 +28,94 @@ window.HANYU_PRACTICE = (function () {
 
   // Trạng thái phiên làm bài hiện tại
   let selectedLevel = "ALL"; // ALL | HSK0 | HSK1 | HSK2 | HSK3 | deck:<id>
-  let session = null; // { title, mode, questions, idx, correctCount, answered, lastCorrect, userAnswer, scramblePicked, showPyHint, aiExplainText, readingState }
+  let session = null;
+  let mockTimerId = null;
+
+  function stopMockTimer() {
+    if (mockTimerId) {
+      clearInterval(mockTimerId);
+      mockTimerId = null;
+    }
+  }
+
+  function normalizePinyin(s) {
+    return String(s || "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/ü/gi, "u")
+      .replace(/[^a-zA-Z0-9]/g, "")
+      .toLowerCase();
+  }
+
+  function buildMeasureWordQuestions(levelFilter, count = 8) {
+    let pool = window.HANYU_EXTRAS.MEASURE_WORDS;
+    if (levelFilter && ["HSK1", "HSK2", "HSK3"].includes(levelFilter)) {
+      pool = pool.filter((m) => m.level === levelFilter);
+    }
+    return shuffle(pool)
+      .slice(0, Math.min(count, pool.length))
+      .map((m) => ({
+        kind: "cloze",
+        mistakeKey: `mw_${m.mw}`,
+        level: m.level,
+        tag: `${m.level} · Lượng từ (量词)`,
+        prompt: "Chọn lượng từ phù hợp nhất điền vào chỗ trống:",
+        sentence: m.question,
+        pinyin: "",
+        translation: `${m.example} (${m.exVi})`,
+        speechText: m.question.replace(/_{2,}/, m.answer),
+        options: shuffle(m.options).map((o) => ({ label: o, value: o })),
+        answer: m.answer,
+        explanation: `${m.mw} (${m.pinyin} · ${m.hv}): ${m.usage} Ví dụ: ${m.example} (${m.exVi}).`
+      }));
+  }
+
+  function buildSimilarHanziQuestions(levelFilter, count = 8) {
+    let pool = window.HANYU_EXTRAS.SIMILAR_HANZI;
+    if (levelFilter && ["HSK0", "HSK1", "HSK2", "HSK3"].includes(levelFilter)) {
+      const sub = pool.filter((s) => s.level === levelFilter);
+      if (sub.length >= 2) pool = sub;
+    }
+    return shuffle(pool)
+      .slice(0, Math.min(count, pool.length))
+      .map((s) => ({
+        kind: "mcq",
+        mistakeKey: s.id,
+        level: s.level,
+        tag: `${s.level} · Chữ gần giống`,
+        prompt: s.quizPrompt,
+        displayMain: s.chars.map((c) => c.char).join(" / "),
+        isMeaningPrompt: false,
+        speechText: s.answer,
+        hanzi: s.answer,
+        pinyin: (s.chars.find((c) => c.char === s.answer) || {}).pinyin || "",
+        translation: (s.chars.find((c) => c.char === s.answer) || {}).meaning || "",
+        options: shuffle(s.options).map((o) => ({ label: o, value: o })),
+        answer: s.answer,
+        explanation: `${s.tip} (${s.chars.map((c) => `${c.char}: ${c.meaning}`).join(" · ")})`
+      }));
+  }
+
+  function buildTypingQuestions(levelFilter, count = 8) {
+    const pool = getVocabPool(levelFilter);
+    return shuffle(pool)
+      .slice(0, Math.min(count, pool.length))
+      .map((w) => ({
+        kind: "typing",
+        wordId: w.id,
+        level: w.level,
+        tag: `${w.level} · Gõ Pinyin nhớ từ`,
+        prompt: "Nhìn chữ Hán và gõ Pinyin tương ứng (có dấu hoặc không dấu đều được):",
+        displayMain: w.hanzi,
+        hanzi: w.hanzi,
+        pinyin: w.pinyin,
+        translation: w.meaning,
+        speechText: w.hanzi,
+        answer: w.pinyin,
+        options: [],
+        explanation: `${w.hanzi} đọc là “${w.pinyin}” — nghĩa: ${w.meaning}. ${w.tip || ""}`
+      }));
+  }
 
   function getVocabPool(levelFilter) {
     const st = window.HANYU_STORE.getState();
@@ -381,6 +468,7 @@ window.HANYU_PRACTICE = (function () {
   }
 
   function exitCurrentSession() {
+    stopMockTimer();
     const back = session && session.returnView;
     window.HANYU_SPEECH.stop();
     session = null;
@@ -474,6 +562,22 @@ window.HANYU_PRACTICE = (function () {
     } else if (mode === "mixed") {
       title = `Đề tổng hợp (${lvl === "ALL" ? "HSK 0–3" : lvl})`;
       questions = buildMixedQuestions(lvl);
+    } else if (mode === "measure") {
+      title = "Luyện Lượng từ (量词)";
+      questions = buildMeasureWordQuestions(lvl, 10);
+    } else if (mode === "similar") {
+      title = "Phân biệt chữ Hán gần giống";
+      questions = buildSimilarHanziQuestions(lvl, 8);
+    } else if (mode === "typing") {
+      title = "Luyện gõ Pinyin nhớ từ";
+      questions = buildTypingQuestions(lvl, 8);
+    } else if (mode === "mock") {
+      const mLvl = ["HSK1", "HSK2", "HSK3"].includes(lvl) ? lvl : "HSK1";
+      title = `Thi thử ${mLvl} (Bấm giờ 8 phút)`;
+      const pListen = buildVocabMcqQuestions(mLvl, 4, true).map((q) => Object.assign(q, { tag: `Phần 1 · Nghe ${mLvl}` }));
+      const pVocab = buildVocabMcqQuestions(mLvl, 4, false).map((q) => Object.assign(q, { tag: `Phần 2 · Đọc ${mLvl}` }));
+      const pGram = buildClozeQuestions(mLvl, 2).concat(buildScrambleQuestions(mLvl, 2)).map((q) => Object.assign(q, { tag: `Phần 3 · Ngữ pháp ${mLvl}` }));
+      questions = [...pListen, ...pVocab, ...pGram];
     } else if (mode === "mistakes") {
       title = "Ôn tập Sổ lỗi sai";
       questions = buildMistakeQuestions();
@@ -484,6 +588,7 @@ window.HANYU_PRACTICE = (function () {
       return;
     }
 
+    stopMockTimer();
     session = {
       mode,
       title,
@@ -498,8 +603,33 @@ window.HANYU_PRACTICE = (function () {
       showPyHint: false,
       aiExplainText: "",
       aiExplainLoading: false,
-      finished: false
+      finished: false,
+      isMock: mode === "mock",
+      timeLeftSec: mode === "mock" ? 480 : 0
     };
+
+    if (session.isMock) {
+      mockTimerId = setInterval(() => {
+        if (!session || session.finished) {
+          stopMockTimer();
+          return;
+        }
+        session.timeLeftSec -= 1;
+        const tEl = document.getElementById("mockTimerBadge");
+        if (tEl) {
+          const mm = String(Math.floor(Math.max(0, session.timeLeftSec) / 60)).padStart(2, "0");
+          const ss = String(Math.max(0, session.timeLeftSec) % 60).padStart(2, "0");
+          tEl.textContent = `${mm}:${ss}`;
+        }
+        if (session.timeLeftSec <= 0) {
+          stopMockTimer();
+          session.finished = true;
+          window.HANYU_UI.toast("Đã hết giờ làm bài thi thử!", "warn");
+          window.HANYU_STORE.addHistory({ title: session.title, mode: "mock", score: session.correctCount, total: session.questions.length });
+          render();
+        }
+      }, 1000);
+    }
 
     render();
     autoSpeakIfListening();
@@ -716,18 +846,44 @@ window.HANYU_PRACTICE = (function () {
 
         <button class="mode-card" data-mode="reading">
           <div class="mode-icon-box jade">${I("fileText", 20)}</div>
-          <h3>Đọc hiểu đoạn văn ngắn</h3>
-          <p>Đọc đoạn văn HSK 1–3, bật/tắt Pinyin, bấm nghe từng câu và trả lời câu hỏi đọc hiểu.</p>
+          <h3>Đọc hiểu (Chạm từ tra ngay)</h3>
+          <p>Đọc đoạn văn HSK 1–3, chạm trực tiếp từng từ để xem Pinyin, Hán–Việt & nghĩa ngay lập tức.</p>
           <span class="badge badge-jade">${window.HANYU_DATA.READING_PASSAGES.length} bài đọc</span>
+        </button>
+
+        <button class="mode-card" data-mode="measure">
+          <div class="mode-icon-box amber">${I("ruler", 20)}</div>
+          <h3>Luyện Lượng từ (量词)</h3>
+          <p>Chinh phục 18 lượng từ cốt lõi (个, 本, 杯, 件, 条, 双, 张, 只, 辆, 把, 座...).</p>
+          <span class="badge badge-amber">18 lượng từ</span>
+        </button>
+
+        <button class="mode-card" data-mode="similar">
+          <div class="mode-icon-box">${I("eye", 20)}</div>
+          <h3>Phân biệt chữ gần giống</h3>
+          <p>Tránh nhầm lẫn tai hại: 买/卖, 喝/渴, 日/目, 人/入/八, 午/牛, 请/清/情/晴, 未/末.</p>
+          <span class="badge badge-red">12 nhóm chữ</span>
+        </button>
+
+        <button class="mode-card" data-mode="typing">
+          <div class="mode-icon-box indigo">${I("keyboard", 20)}</div>
+          <h3>Gõ Pinyin nhớ từ</h3>
+          <p>Tự gõ Pinyin (không cần dấu vẫn tính đúng) để kích hoạt trí nhớ chủ động như Skritter.</p>
+          <span class="badge badge-indigo">Active Recall</span>
         </button>
       </div>
 
-      <div class="card" style="margin-top: 18px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px;">
+      <div class="card" style="margin-top: 18px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px; border-left:4px solid var(--accent);">
         <div>
-          <h3 class="card-title title-with-ico">${I("trophy", 18)} Bài kiểm tra tổng hợp (Mixed HSK Mock)</h3>
-          <p class="muted-text" style="margin:4px 0 0;">Kết hợp Từ vựng, Nghe, Điền từ ngữ pháp và Sắp xếp câu trong cùng 1 đề thi nhanh 10 câu.</p>
+          <h3 class="card-title title-with-ico">${I("timer", 18)} Thi thử HSK có bấm giờ (Thang 200 điểm · Đạt ≥ 120)</h3>
+          <p class="muted-text" style="margin:4px 0 0;">Mô phỏng đề thi thật 8 phút gồm 3 phần: Nghe → Đọc hiểu / Từ vựng → Ngữ pháp & Sắp xếp câu.</p>
         </div>
-        <button class="btn btn-primary btn-lg" data-mode="mixed">Bắt đầu Đề tổng hợp →</button>
+        <div class="btn-row">
+          <button class="btn btn-jade btn-sm" data-mock-lvl="HSK1">Thi thử HSK 1</button>
+          <button class="btn btn-indigo btn-sm" data-mock-lvl="HSK2">Thi thử HSK 2</button>
+          <button class="btn btn-primary btn-sm" data-mock-lvl="HSK3">Thi thử HSK 3</button>
+          <button class="btn btn-outline btn-sm" data-mode="mixed">Đề tự do</button>
+        </div>
       </div>
 
       ${
@@ -766,6 +922,10 @@ window.HANYU_PRACTICE = (function () {
 
     container.querySelectorAll("[data-mode]").forEach((btn) => {
       btn.addEventListener("click", () => startSession(btn.dataset.mode, { level: selectedLevel }));
+    });
+
+    container.querySelectorAll("[data-mock-lvl]").forEach((btn) => {
+      btn.addEventListener("click", () => startSession("mock", { level: btn.dataset.mockLvl }));
     });
 
     const btnMistake = container.querySelector("#btnStartMistakes");
@@ -812,9 +972,9 @@ window.HANYU_PRACTICE = (function () {
 
         <div class="card" style="margin-bottom:18px;">
           <div class="card-header">
-            <div>
+            <div style="min-width:0;">
               <span class="badge badge-jade">${esc(p.level)}</span>
-              <h2 style="margin:6px 0 0; font-size:21px;">${esc(p.title)}</h2>
+              <h2 style="margin:6px 0 0; font-size:20px; line-height:1.3;">${esc(p.title)}</h2>
             </div>
             <div class="btn-row">
               <button class="btn btn-primary btn-sm" id="btnReadAll">${I("volume", 15)} Nghe cả đoạn</button>
@@ -824,14 +984,17 @@ window.HANYU_PRACTICE = (function () {
             </div>
           </div>
 
-          <p class="muted-text title-with-ico" style="margin-top:0; font-size:12.5px;">${I("bulb", 14)} Bấm vào bất kỳ câu tiếng Trung nào bên dưới để nghe phát âm riêng câu đó.</p>
+          <p class="muted-text" style="margin-top:0; font-size:12.5px; line-height:1.5;">${I("bulb", 14)} <strong>Chạm trực tiếp vào từng từ</strong> để xem Pinyin, Âm Hán–Việt & nghĩa ngay lập tức (hoặc bấm biểu tượng loa để nghe cả câu).</p>
 
           <div>
             ${p.sentences
               .map(
                 (s, idx) => `
-                <div class="passage-sentence" data-speak-sent="${idx}">
-                  <div class="passage-zh" style="display:flex; justify-content:space-between; align-items:center; gap:8px;"><span>${esc(s.zh)}</span><span style="opacity:0.6;">${I("volume", 15)}</span></div>
+                <div class="passage-sentence" style="cursor:default;">
+                  <div class="passage-zh" style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+                    <span lang="zh-Hans">${window.HANYU_EXTRAS ? window.HANYU_EXTRAS.renderInteractiveSentenceHtml(s.zh) : esc(s.zh)}</span>
+                    <button type="button" class="icon-btn" data-speak-sent="${idx}" title="Nghe câu này" style="width:30px; height:30px; flex-shrink:0;">${I("volume", 14)}</button>
+                  </div>
                   ${session.showPinyin ? `<div class="passage-py">${pyHtml(s.py)}</div>` : ""}
                   ${session.showTranslation ? `<div class="passage-vi">${esc(s.vi)}</div>` : ""}
                 </div>`
@@ -919,11 +1082,16 @@ window.HANYU_PRACTICE = (function () {
     });
 
     container.querySelectorAll("[data-speak-sent]").forEach((el) => {
-      el.addEventListener("click", () => {
+      el.addEventListener("click", (e) => {
+        e.stopPropagation();
         const s = p.sentences[Number(el.dataset.speakSent)];
         if (s) window.HANYU_SPEECH.speak(s.zh);
       });
     });
+
+    if (window.HANYU_EXTRAS_VIEW) {
+      window.HANYU_EXTRAS_VIEW.attachTapLookup(container);
+    }
 
     container.querySelectorAll("[data-rq]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -966,15 +1134,21 @@ window.HANYU_PRACTICE = (function () {
   }
 
   function renderFinished(container) {
+    stopMockTimer();
     const total = session.questions.length;
     const pct = Math.round((session.correctCount / Math.max(1, total)) * 100);
+    const hskScore200 = Math.round((session.correctCount / Math.max(1, total)) * 200);
+    const passedMock = hskScore200 >= 120;
     const iconName = pct >= 85 ? "trophy" : pct >= 60 ? "award" : "target";
-    const comment =
-      pct >= 90
-        ? "Xuất sắc! Bạn nắm rất chắc phần này (太棒了 · Tài bàng le!)."
-        : pct >= 70
-        ? "Làm tốt lắm! Tiếp tục phát huy nhé (很好 · Hěn hǎo!)."
-        : "Cố lên nhé! Các câu nhầm đã được lưu tự động vào Sổ lỗi sai để bạn ôn lại (加油 · Jiāyóu!).";
+    const comment = session.isMock
+      ? passedMock
+        ? `CHÚC MỪNG ĐỖ ${esc(session.level)}! Điểm quy đổi ${hskScore200}/200 (Ngưỡng đạt: 120/200).`
+        : `Chưa đạt ngưỡng 120/200 (hiện tại ${hskScore200}/200). Hãy ôn Sổ lỗi sai rồi thử lại nhé!`
+      : pct >= 90
+      ? "Xuất sắc! Bạn nắm rất chắc phần này (太棒了 · Tài bàng le!)."
+      : pct >= 70
+      ? "Làm tốt lắm! Tiếp tục phát huy nhé (很好 · Hěn hǎo!)."
+      : "Cố lên nhé! Các câu nhầm đã được lưu tự động vào Sổ lỗi sai để bạn ôn lại (加油 · Jiāyóu!).";
 
     container.innerHTML = `
       <div class="quiz-shell">
@@ -989,8 +1163,8 @@ window.HANYU_PRACTICE = (function () {
               <div class="kpi-value" style="color:var(--jade);">${session.correctCount}/${total}</div>
             </div>
             <div class="kpi-card">
-              <div class="kpi-label">Độ chính xác</div>
-              <div class="kpi-value" style="color:var(--accent);">${pct}%</div>
+              <div class="kpi-label">${session.isMock ? "Điểm HSK (/200)" : "Độ chính xác"}</div>
+              <div class="kpi-value" style="color:${session.isMock ? (passedMock ? "var(--jade)" : "var(--danger)") : "var(--accent)"};">${session.isMock ? `${hskScore200}/200` : `${pct}%`}</div>
             </div>
             <div class="kpi-card">
               <div class="kpi-label">XP nhận được</div>
@@ -1098,6 +1272,20 @@ window.HANYU_PRACTICE = (function () {
               </div>`
             : ""
         }`;
+    } else if (q.kind === "typing") {
+      stimulusHtml = `
+        <div style="text-align:center; padding:8px 0;">
+          <div class="hanzi-big" lang="zh-Hans">${esc(q.displayMain)}</div>
+          <div class="muted-text" style="margin-bottom:12px;">Nghĩa: <strong>${esc(q.translation)}</strong></div>
+          ${
+            !session.answered
+              ? `<div class="input-row" style="max-width:360px; margin:0 auto;">
+                  <input type="text" id="typingPinyinInput" class="input" placeholder="Gõ Pinyin (vd: xuexi hoặc xuéxí)" autocomplete="off" style="text-align:center; font-size:16px;" />
+                  <button class="btn btn-primary" id="btnCheckTyping" style="white-space:nowrap; flex-shrink:0;">Kiểm tra</button>
+                </div>`
+              : `<div style="font-size:19px;">Đáp án chuẩn: ${pyHtml(q.answer)}</div>`
+          }
+        </div>`;
     } else {
       // Standard Vocab / AI MCQ
       stimulusHtml = `
@@ -1120,7 +1308,7 @@ window.HANYU_PRACTICE = (function () {
     }
 
     const optionsHtml =
-      q.kind !== "scramble"
+      q.kind !== "scramble" && q.kind !== "typing"
         ? `<div class="options-grid">
             ${q.options
               .map((opt, i) => {
@@ -1171,7 +1359,10 @@ window.HANYU_PRACTICE = (function () {
         <div class="question-card">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
             <span class="badge badge-red">${esc(q.tag || session.title)}</span>
-            <span class="muted-text" style="font-size:12.5px;">Đúng: <strong>${session.correctCount}</strong></span>
+            <div class="btn-row" style="gap:8px;">
+              ${session.isMock ? `<span class="badge badge-amber" id="mockTimerBadge">${String(Math.floor(Math.max(0, session.timeLeftSec) / 60)).padStart(2, "0")}:${String(Math.max(0, session.timeLeftSec) % 60).padStart(2, "0")}</span>` : ""}
+              <span class="muted-text" style="font-size:12.5px;">Đúng: <strong>${session.correctCount}</strong></span>
+            </div>
           </div>
 
           <div style="font-size:16px; font-weight:700; margin-bottom:8px;">${esc(q.prompt)}</div>
@@ -1239,6 +1430,52 @@ window.HANYU_PRACTICE = (function () {
     const checkScr = container.querySelector("#btnCheckScramble");
     if (checkScr) checkScr.addEventListener("click", submitScramble);
 
+    const typInp = container.querySelector("#typingPinyinInput");
+    const checkTyp = container.querySelector("#btnCheckTyping");
+    if (typInp && checkTyp) {
+      typInp.focus();
+      const submitTyping = () => {
+        if (session.answered) return;
+        const raw = typInp.value.trim();
+        if (!raw) {
+          window.HANYU_UI.toast("Hãy gõ Pinyin trước khi kiểm tra!", "warn");
+          return;
+        }
+        const ok = normalizePinyin(raw) === normalizePinyin(q.answer);
+        session.answered = true;
+        session.lastCorrect = ok;
+        session.userAnswer = raw;
+        if (ok) session.correctCount += 1;
+        window.HANYU_SPEECH.playSfx(ok ? "correct" : "wrong");
+        window.HANYU_SPEECH.speak(q.hanzi);
+        window.HANYU_STORE.recordAnswer({
+          isCorrect: ok,
+          xpGain: 12,
+          wordId: q.wordId,
+          mistakeInfo: {
+            key: q.wordId || `typ_${q.hanzi}`,
+            type: "typing",
+            level: q.level,
+            prompt: q.prompt,
+            hanzi: q.hanzi,
+            pinyin: q.answer,
+            meaning: q.translation,
+            answer: q.answer,
+            explanation: q.explanation
+          }
+        });
+        window.HANYU_UI.refreshHeader();
+        render();
+      };
+      checkTyp.addEventListener("click", submitTyping);
+      typInp.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          submitTyping();
+        }
+      });
+    }
+
     const nextBtn = container.querySelector("#btnNextQuestion");
     if (nextBtn) nextBtn.addEventListener("click", nextQuestion);
 
@@ -1284,6 +1521,7 @@ window.HANYU_PRACTICE = (function () {
   }
 
   function resetSession() {
+    stopMockTimer();
     session = null;
   }
 

@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#C83E2B" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Tiếng Trung San San" />
+  <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23C83E2B'/%3E%3Ctext x='32' y='43' font-size='28' font-weight='700' text-anchor='middle' fill='%23FFF9F5' font-family='serif'%3E%E6%B1%89%E8%AF%AD%3C/text%3E%3C/svg%3E" />
   <title>Tiếng Trung San San — HSK 1 · HSK 2 · HSK 3</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -16,6 +17,7 @@
 </head>
 <body>
   <div class="app-shell">
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
     <!-- SIDEBAR NAVIGATION -->
     <aside class="sidebar" id="sidebar">
       <div class="brand">
@@ -69,6 +71,10 @@
         <button class="nav-item" data-view="writing">
           <span class="nav-icon" data-ico="pen"></span>
           <span class="nav-label">Tập viết chữ Hán</span>
+        </button>
+        <button class="nav-item" data-view="speaking">
+          <span class="nav-icon" data-ico="mic"></span>
+          <span class="nav-label">Luyện nói (Micro)</span>
         </button>
         <button class="nav-item" data-view="flashcards">
           <span class="nav-icon" data-ico="layers"></span>
@@ -241,6 +247,7 @@
   <script src="js/data-curriculum.js"></script>
   <script src="js/data-syllabus.js"></script>
   <script src="js/data-hanzii.js"></script>
+  <script src="js/data-extras.js"></script>
   <script src="js/storage.js"></script>
   <script src="js/speech.js"></script>
   <script src="js/gemini.js"></script>
@@ -250,6 +257,7 @@
   <script src="js/views-decks-ai.js"></script>
   <script src="js/views-syllabus.js"></script>
   <script src="js/views-dictionary.js"></script>
+  <script src="js/views-extras.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

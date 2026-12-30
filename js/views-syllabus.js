@@ -113,11 +113,11 @@ window.HANYU_SYLLABUS_VIEW = (function () {
                     <div style="display:flex; gap:10px; align-items:flex-start;">
                       <span class="badge ${line.speaker === "A" ? "badge-red" : "badge-indigo"}" style="margin-top:4px; flex-shrink:0;">${esc(line.speaker)}</span>
                       <div style="flex:1;">
-                        <div class="passage-zh" style="font-size:18px;">${esc(line.zh)}</div>
+                        <div class="passage-zh" style="font-size:18px;" lang="zh-Hans">${window.HANYU_EXTRAS ? window.HANYU_EXTRAS.renderInteractiveSentenceHtml(line.zh) : esc(line.zh)}</div>
                         ${dialogueOpts.showPy ? `<div class="passage-py">${pyHtml(line.py)}</div>` : ""}
                         ${dialogueOpts.showVi ? `<div class="passage-vi">${esc(line.vi)}</div>` : ""}
                       </div>
-                      <span style="opacity:0.65; margin-top:4px;">${I("volume", 15)}</span>
+                      <button type="button" class="icon-btn" data-speak-txt="${esc(line.zh)}" title="Nghe câu này" style="width:30px; height:30px; flex-shrink:0;">${I("volume", 14)}</button>
                     </div>
                   </div>`
                 )
@@ -442,6 +442,10 @@ window.HANYU_SYLLABUS_VIEW = (function () {
         window.HANYU_SPEECH.speak(el.dataset.speakTxt);
       });
     });
+
+    if (window.HANYU_EXTRAS_VIEW) {
+      window.HANYU_EXTRAS_VIEW.attachTapLookup(container);
+    }
 
     const dlgAll = (lesson.dialogue || []).map((d) => d.zh).join(" ");
     const btnDlg = container.querySelector("#btnSpeakAllDlg");
