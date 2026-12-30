@@ -564,6 +564,9 @@ window.HANYU_UI = (function () {
     ).join("");
     document.getElementById("dailyGoalInput").value = s.dailyGoal || 20;
     document.getElementById("speechRateSelect").value = String(s.speechRate || 1);
+    const autoChk = document.getElementById("autoUpdateCheckbox");
+    if (autoChk) autoChk.checked = s.autoUpdate !== false;
+    if (window.HANYU_UPDATER) window.HANYU_UPDATER.updateVersionLabels();
     const resEl = document.getElementById("aiTestResult");
     resEl.style.display = "none";
     modal.classList.add("open");
@@ -720,11 +723,39 @@ window.HANYU_UI = (function () {
       s.geminiModel = document.getElementById("geminiModelSelect").value;
       s.dailyGoal = Math.max(5, Math.min(200, Number(document.getElementById("dailyGoalInput").value) || 20));
       s.speechRate = Number(document.getElementById("speechRateSelect").value) || 1;
+      const autoChk = document.getElementById("autoUpdateCheckbox");
+      if (autoChk) s.autoUpdate = !!autoChk.checked;
       window.HANYU_STORE.save();
       refreshHeader();
+      if (window.HANYU_UPDATER) window.HANYU_UPDATER.updateVersionLabels();
       toast("Đã lưu cài đặt thành công!", "ok");
       if (currentView === "ai-studio") navigate("ai-studio");
     });
+
+    const autoChkEl = document.getElementById("autoUpdateCheckbox");
+    if (autoChkEl) {
+      autoChkEl.addEventListener("change", () => {
+        const s = window.HANYU_STORE.getState().settings;
+        s.autoUpdate = !!autoChkEl.checked;
+        window.HANYU_STORE.save();
+        if (window.HANYU_UPDATER) window.HANYU_UPDATER.updateVersionLabels();
+        toast(s.autoUpdate ? "Đã bật tự động cập nhật phiên bản mới" : "Đã tắt tự động tải lại khi có bản mới");
+      });
+    }
+
+    const chkBtn = document.getElementById("checkUpdateNowBtn");
+    if (chkBtn) {
+      chkBtn.addEventListener("click", () => {
+        if (window.HANYU_UPDATER) window.HANYU_UPDATER.checkNow({ manual: true });
+      });
+    }
+
+    const sbChkBtn = document.getElementById("sidebarCheckUpdateBtn");
+    if (sbChkBtn) {
+      sbChkBtn.addEventListener("click", () => {
+        if (window.HANYU_UPDATER) window.HANYU_UPDATER.checkNow({ manual: true });
+      });
+    }
 
     document.getElementById("testAiConfigBtn").addEventListener("click", async () => {
       const s = window.HANYU_STORE.getState().settings;
@@ -799,6 +830,7 @@ window.HANYU_UI = (function () {
     bindGlobalEvents();
     refreshHeader();
     navigate("dashboard");
+    if (window.HANYU_UPDATER) window.HANYU_UPDATER.start();
   }
 
   document.addEventListener("DOMContentLoaded", boot);

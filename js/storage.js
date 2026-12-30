@@ -24,6 +24,7 @@ window.HANYU_STORE = (function () {
         soundEffects: true,
         speechRate: 1.0,
         dailyGoal: 20,
+        autoUpdate: true,
         geminiKey: "",
         geminiModel: "gemini-helium"
       },
