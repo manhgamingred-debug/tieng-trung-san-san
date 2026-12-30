@@ -486,6 +486,27 @@ window.HANYU_DATA = (function () {
       translation: "Chữ nhỏ quá, tôi ngồi xa quá, nhìn không rõ.",
       options: ["不", "没", "别", "没有"], answer: "不",
       explanation: "Bổ ngữ khả năng dạng phủ định là: Động từ + 不 + Bổ ngữ kết quả (看不清楚 = nhìn không rõ, 听不懂 = nghe không hiểu)."
+    },
+    {
+      id: "c1_11", level: "HSK1", grammar: "Lượng từ động vật 只",
+      sentence: "椅子下面有一___可爱的小猫。", pinyin: "Yǐzi xiàmian yǒu yì ___ kě'ài de xiǎo māo.",
+      translation: "Dưới ghế có một chú mèo con đáng yêu.",
+      options: ["只", "本", "杯", "件"], answer: "只",
+      explanation: "只 (zhī) là lượng từ chuẩn dùng cho các loài vật nhỏ như mèo (猫), chó (狗), chim (鸟)."
+    },
+    {
+      id: "c2_11", level: "HSK2", grammar: "Phân biệt 眼镜 & 眼睛",
+      sentence: "我忘戴___了，看不清黑板上的字。", pinyin: "Wǒ wàng dài ___ le, kànbuqīng hēibǎn shàng de zì.",
+      translation: "Tôi quên đeo kính mắt rồi, nhìn không rõ chữ trên bảng đen.",
+      options: ["眼镜", "眼睛", "手表", "衣服"], answer: "眼镜",
+      explanation: "Đeo kính dùng động từ 戴 (dài) + 眼镜 (yǎnjìng - mắt kính, có bộ 钅); còn 眼睛 (yǎnjing) là đôi mắt."
+    },
+    {
+      id: "c3_11", level: "HSK3", grammar: "Cấu trúc 一边…一边…",
+      sentence: "他喜欢___听音乐，一边复习生词。", pinyin: "Tā xǐhuan ___ tīng yīnyuè, yìbiān fùxí shēngcí.",
+      translation: "Anh ấy thích vừa nghe nhạc vừa ôn tập từ mới.",
+      options: ["一边", "因为", "虽然", "如果"], answer: "一边",
+      explanation: "Cấu trúc 一边 + Động từ 1，一边 + Động từ 2 diễn tả hai hành động diễn ra song song cùng lúc ('vừa... vừa...')."
     }
   ];
 

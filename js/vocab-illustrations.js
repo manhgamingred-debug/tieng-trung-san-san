@@ -817,6 +817,31 @@ window.HANYU_ILLUST = (function () {
       <rect x="50" y="58" width="20" height="6" rx="2" fill="#64748B"/>
       <rect x="53" y="66" width="14" height="5" rx="2" fill="#475569"/>
       <path d="M55 44 L60 36 L65 44" fill="none" stroke="#B45309" stroke-width="2.4" stroke-linecap="round"/>
+    `),
+    "面包": wrap("amber", `
+      <path d="M26 56 C26 36 42 26 60 26 C78 26 94 36 94 56 C94 65 86 70 76 70 H44 C34 70 26 65 26 56 Z" fill="#D97706" stroke="#92400E" stroke-width="2.2"/>
+      <path d="M32 54 C32 39 45 31 60 31 C75 31 88 39 88 54" fill="#FBBF24"/>
+      <line x1="45" y1="35" x2="39" y2="48" stroke="#92400E" stroke-width="2.6" stroke-linecap="round"/>
+      <line x1="60" y1="32" x2="55" y2="47" stroke="#92400E" stroke-width="2.6" stroke-linecap="round"/>
+      <line x1="75" y1="35" x2="70" y2="48" stroke="#92400E" stroke-width="2.6" stroke-linecap="round"/>
+    `),
+    "铅笔": wrap("peach", `
+      <g transform="rotate(-32 60 44)">
+        <rect x="26" y="37" width="54" height="14" rx="2" fill="#F59E0B" stroke="#B45309" stroke-width="2"/>
+        <rect x="26" y="42" width="54" height="4" fill="#FDE047"/>
+        <rect x="18" y="37" width="10" height="14" rx="3" fill="#FB7185" stroke="#BE123C" stroke-width="1.8"/>
+        <rect x="25" y="37" width="5" height="14" fill="#CBD5E1"/>
+        <polygon points="80,37 96,44 80,51" fill="#FEF3C7" stroke="#B45309" stroke-width="1.8" stroke-linejoin="round"/>
+        <polygon points="90,41.5 96,44 90,46.5" fill="#1E293B"/>
+      </g>
+    `),
+    "眼镜": wrap("navy", `
+      <circle cx="40" cy="48" r="15" fill="#E0F2FE" stroke="#2B4677" stroke-width="3.2"/>
+      <circle cx="80" cy="48" r="15" fill="#E0F2FE" stroke="#2B4677" stroke-width="3.2"/>
+      <path d="M55 47 Q60 41 65 47" fill="none" stroke="#2B4677" stroke-width="3.2" stroke-linecap="round"/>
+      <line x1="18" y1="45" x2="25" y2="46" stroke="#2B4677" stroke-width="3" stroke-linecap="round"/>
+      <line x1="95" y1="46" x2="102" y2="45" stroke="#2B4677" stroke-width="3" stroke-linecap="round"/>
+      <path d="M33 41 L38 38 M73 41 L78 38" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/>
     `)
   };
 
@@ -830,9 +855,9 @@ window.HANYU_ILLUST = (function () {
     "天气": "阴",
     "爬山": "山",
     "木": "树",
-    "旅游": "机场",
+    "旅游": "机场", "飞机": "机场",
     "教室": "学校", "学生": "学校", "课": "学校", "考试": "学校",
-    "图书馆": "书", "学习": "书", "汉语": "书", "读": "书", "写": "书", "复习": "书", "练习": "书", "问题": "书", "懂": "书", "记得": "书",
+    "图书馆": "书", "学习": "书", "汉语": "书", "读": "书", "写": "书", "复习": "书", "练习": "书", "问题": "书", "懂": "书", "记得": "书", "词典": "书",
     "超市": "商店",
     "生病": "药", "健康": "医院",
     "打电话": "手机",
@@ -840,7 +865,7 @@ window.HANYU_ILLUST = (function () {
     "穿": "衣服",
     "多少钱": "钱", "买": "钱", "贵": "钱", "便宜": "钱",
     "运动": "跑步",
-    "听": "唱歌",
+    "听": "唱歌", "音乐": "唱歌",
     "休息": "睡觉",
     "洗": "洗澡", "干净": "洗澡",
     "看": "眼睛", "清楚": "眼睛",

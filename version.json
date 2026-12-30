@@ -1,6 +1,6 @@
 {
-    "version":  "2026.12.31.0043",
-    "buildTime":  "2026-12-31T00:43:01+07:00",
-    "vocabCount":  235,
-    "notes":  "Bổ sung hệ thống Tự động cập nhật phiên bản mới (chống cache cũ trên điện thoại \u0026 web)"
+    "version":  "2026.12.31.0106",
+    "buildTime":  "2026-12-31T01:06:48+07:00",
+    "vocabCount":  241,
+    "notes":  "Tự động bổ sung 6 từ vựng \u0026 3 câu ngữ pháp HSK 1-3 mới (飞机, 铅笔, 面包, 眼镜, 音乐, 词典)"
 }
