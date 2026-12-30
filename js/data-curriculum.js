@@ -11,6 +11,7 @@ window.HANYU_DATA = (function () {
       num: 1,
       name: "Thanh 1 (Âm bình · 阴平)",
       mark: "ā",
+      symbol: "ˉ",
       contour: "55",
       color: "var(--tone-1)",
       desc: "Đọc cao, đều và kéo dài như nốt nhạc giữ nguyên cao độ.",
@@ -21,6 +22,7 @@ window.HANYU_DATA = (function () {
       num: 2,
       name: "Thanh 2 (Dương bình · 阳平)",
       mark: "á",
+      symbol: "ˊ",
       contour: "35",
       color: "var(--tone-2)",
       desc: "Đọc đi lên từ trung bình lên cao, giọng hỏi ngạc nhiên.",
@@ -31,6 +33,7 @@ window.HANYU_DATA = (function () {
       num: 3,
       name: "Thanh 3 (Thượng thanh · 上声)",
       mark: "ǎ",
+      symbol: "ˇ",
       contour: "214",
       color: "var(--tone-3)",
       desc: "Đọc xuống thấp trầm rồi hơi đi lên ở cuối.",
@@ -41,6 +44,7 @@ window.HANYU_DATA = (function () {
       num: 4,
       name: "Thanh 4 (Khứ thanh · 去声)",
       mark: "à",
+      symbol: "ˋ",
       contour: "51",
       color: "var(--tone-4)",
       desc: "Đọc dứt khoát từ rất cao rơi nhanh xuống thấp.",
@@ -51,6 +55,7 @@ window.HANYU_DATA = (function () {
       num: 5,
       name: "Thanh nhẹ (Khinh thanh · 轻声)",
       mark: "a",
+      symbol: "˙",
       contour: "0",
       color: "var(--tone-5)",
       desc: "Đọc rất nhẹ, ngắn và không nhấn trọng âm.",
@@ -783,17 +788,17 @@ window.HANYU_DATA = (function () {
     { char: "习", pinyin: "xí", level: "HSK3", meaning: "luyện tập, quen", strokes: 3, radical: "乙", order: "Ngang gập móc → Chấm → Hất lên.", example: "复习 (ôn tập)" }
   ];
 
-  // Cấp bậc học viên theo XP
+  // Cấp bậc học viên theo XP (ký hiệu ấn triện Hán tự chuẩn)
   const RANKS = [
-    { minXp: 0, title: "Nhập Môn · 入门", icon: "🌱" },
-    { minXp: 150, title: "Đồng Sinh · 童生", icon: "📜" },
-    { minXp: 400, title: "Tú Tài · 秀才", icon: "🏮" },
-    { minXp: 800, title: "Cử Nhân · 举人", icon: "🎋" },
-    { minXp: 1500, title: "Tiến Sĩ · 进士", icon: "🐉" },
-    { minXp: 2600, title: "Trạng Nguyên · 状元", icon: "👑" }
+    { minXp: 0, title: "Nhập Môn · 入门", icon: "入" },
+    { minXp: 150, title: "Đồng Sinh · 童生", icon: "童" },
+    { minXp: 400, title: "Tú Tài · 秀才", icon: "秀" },
+    { minXp: 800, title: "Cử Nhân · 举人", icon: "举" },
+    { minXp: 1500, title: "Tiến Sĩ · 进士", icon: "进" },
+    { minXp: 2600, title: "Trạng Nguyên · 状元", icon: "状" }
   ];
 
-  // Helper tô màu thanh điệu theo Pinyin
+  // Helper tô màu thanh điệu theo Pinyin (luôn dùng font Noto Sans chuẩn dấu thanh)
   function detectTone(syllable) {
     if (/[āēīōūǖ]/.test(syllable)) return 1;
     if (/[áéíóúǘ]/.test(syllable)) return 2;
@@ -808,12 +813,12 @@ window.HANYU_DATA = (function () {
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;");
-    if (!enabled) return safe;
-    // Tách theo khoảng trắng / dấu câu giữ nguyên định dạng
-    return safe.replace(/[A-Za-züÜāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ']+/g, function (tok) {
+    if (!enabled) return '<span class="pinyin-text">' + safe + "</span>";
+    const colored = safe.replace(/[A-Za-züÜāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ']+/g, function (tok) {
       const t = detectTone(tok.toLowerCase());
       return '<span class="tone-' + t + '">' + tok + "</span>";
     });
+    return '<span class="pinyin-text">' + colored + "</span>";
   }
 
   return {

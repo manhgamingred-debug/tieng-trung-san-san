@@ -10,7 +10,7 @@
   <title>Tiếng Trung San San — HSK 1 · HSK 2 · HSK 3</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Noto+Serif+SC:wght@500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -23,57 +23,59 @@
           <h1>Tiếng Trung San San</h1>
           <span>HSK 1 · HSK 2 · HSK 3</span>
         </div>
-        <button class="icon-btn mobile-close-btn" id="mobileCloseBtn" aria-label="Đóng menu">✕</button>
+        <button class="icon-btn mobile-close-btn" id="mobileCloseBtn" aria-label="Đóng menu">
+          <svg class="ui-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
       </div>
 
       <nav class="nav-list" id="mainNav" aria-label="Điều hướng chính">
         <button class="nav-item active" data-view="dashboard">
-          <span class="nav-icon">🏠</span>
+          <span class="nav-icon" data-ico="home"></span>
           <span class="nav-label">Tổng quan</span>
         </button>
 
         <div class="nav-section-label">Giáo án HSK riêng biệt</div>
         <button class="nav-item nav-course" data-view="hsk1">
-          <span class="nav-icon">📗</span>
+          <span class="hsk-mark hsk-1">1</span>
           <span class="nav-label">Giáo án HSK 1</span>
           <span class="nav-pill-progress" id="hsk1NavBadge">0/5</span>
         </button>
         <button class="nav-item nav-course" data-view="hsk2">
-          <span class="nav-icon">📘</span>
+          <span class="hsk-mark hsk-2">2</span>
           <span class="nav-label">Giáo án HSK 2</span>
           <span class="nav-pill-progress" id="hsk2NavBadge">0/5</span>
         </button>
         <button class="nav-item nav-course" data-view="hsk3">
-          <span class="nav-icon">📕</span>
+          <span class="hsk-mark hsk-3">3</span>
           <span class="nav-label">Giáo án HSK 3</span>
           <span class="nav-pill-progress" id="hsk3NavBadge">0/5</span>
         </button>
 
         <div class="nav-section-label">Công cụ luyện tập</div>
         <button class="nav-item" data-view="foundations">
-          <span class="nav-icon">🎵</span>
+          <span class="nav-icon" data-ico="music"></span>
           <span class="nav-label">Nhập môn & Pinyin</span>
         </button>
         <button class="nav-item" data-view="practice">
-          <span class="nav-icon">📝</span>
+          <span class="nav-icon" data-ico="clipboard"></span>
           <span class="nav-label">Luyện tập tự do</span>
           <span class="nav-badge" id="mistakeNavBadge" style="display:none;">0</span>
         </button>
         <button class="nav-item" data-view="writing">
-          <span class="nav-icon">🖌️</span>
+          <span class="nav-icon" data-ico="pen"></span>
           <span class="nav-label">Tập viết chữ Hán</span>
         </button>
         <button class="nav-item" data-view="flashcards">
-          <span class="nav-icon">🗂️</span>
+          <span class="nav-icon" data-ico="layers"></span>
           <span class="nav-label">Flashcard SRS</span>
           <span class="nav-badge due" id="dueNavBadge" style="display:none;">0</span>
         </button>
         <button class="nav-item" data-view="decks">
-          <span class="nav-icon">📚</span>
+          <span class="nav-icon" data-ico="folder"></span>
           <span class="nav-label">Bộ đề của tôi</span>
         </button>
         <button class="nav-item" data-view="ai-studio">
-          <span class="nav-icon">✨</span>
+          <span class="nav-icon" data-ico="sparkles"></span>
           <span class="nav-label">Gia sư & Đề AI</span>
         </button>
       </nav>
@@ -81,7 +83,7 @@
       <div class="sidebar-footer">
         <div class="rank-card" id="sidebarRankCard">
           <div class="rank-top">
-            <span class="rank-icon" id="rankIcon">🌱</span>
+            <span class="rank-badge-glyph" id="rankIcon">入</span>
             <div>
               <div class="rank-title" id="rankTitle">Nhập Môn · 入门</div>
               <div class="rank-xp"><strong id="rankXp">0</strong> XP</div>
@@ -104,15 +106,15 @@
     <div class="main-wrap">
       <header class="topbar">
         <div class="topbar-left">
-          <button class="icon-btn mobile-menu-btn" id="mobileMenuBtn" title="Menu">☰</button>
+          <button class="icon-btn mobile-menu-btn" id="mobileMenuBtn" title="Menu" data-ico="menu"></button>
           <div class="topbar-stats">
             <div class="stat-pill streak" title="Chuỗi ngày học liên tiếp">
-              <span>🔥</span>
+              <span class="stat-ico" data-ico="flame"></span>
               <strong id="topStreak">0</strong>
               <span class="hide-sm">ngày</span>
             </div>
             <div class="stat-pill goal" title="Mục tiêu câu luyện tập hôm nay">
-              <span>🎯</span>
+              <span class="stat-ico" data-ico="target"></span>
               <strong id="topToday">0/20</strong>
               <div class="mini-bar"><div class="mini-bar-fill" id="topGoalFill" style="width:0%"></div></div>
             </div>
@@ -124,11 +126,11 @@
             <span class="tone-dots"><i class="t1"></i><i class="t2"></i><i class="t3"></i><i class="t4"></i></span>
             <span class="hide-sm">Màu thanh</span>
           </button>
-          <button class="icon-btn" id="toggleSoundBtn" title="Bật/tắt âm thanh hiệu ứng">🔊</button>
-          <button class="icon-btn" id="toggleThemeBtn" title="Chuyển chế độ Sáng / Tối">🌙</button>
-          <button class="btn btn-outline btn-sm" id="openSettingsBtn">
+          <button class="icon-btn" id="toggleSoundBtn" title="Bật/tắt âm thanh hiệu ứng" data-ico="volume"></button>
+          <button class="icon-btn" id="toggleThemeBtn" title="Chuyển chế độ Sáng / Tối" data-ico="moon"></button>
+          <button class="btn btn-outline btn-sm" id="openSettingsBtn" title="Cài đặt AI & Học tập">
             <span class="ai-dot" id="aiStatusDot"></span>
-            Cài đặt AI
+            <span class="hide-sm">Cài đặt </span>AI
           </button>
         </div>
       </header>
@@ -143,12 +145,12 @@
   <div class="modal-backdrop" id="settingsModal" aria-hidden="true">
     <div class="modal-card">
       <div class="modal-header">
-        <h2>⚙️ Cài đặt Gemini AI & Học tập</h2>
-        <button class="icon-btn" id="closeSettingsBtn" aria-label="Đóng">✕</button>
+        <h2 class="title-with-ico"><span data-ico="settings"></span> Cài đặt Gemini AI & Học tập</h2>
+        <button class="icon-btn" id="closeSettingsBtn" aria-label="Đóng" data-ico="x"></button>
       </div>
       <div class="modal-body">
         <div class="settings-section">
-          <h3>✨ Kết nối Gemini API (Tùy chọn)</h3>
+          <h3 class="title-with-ico"><span data-ico="sparkles"></span> Kết nối Gemini API (Tùy chọn)</h3>
           <p class="muted-text">
             Tất cả bài tập Nhập môn, HSK 1–3, Nghe phát âm, Tập viết và Flashcard đều hoạt động <strong>100% không cần API key</strong>.
             Nhập Gemini API Key (miễn phí tại Google AI Studio) để mở khóa: <em>Tự sinh bộ đề mới, Gia sư giải thích lỗi sai, Tự tạo bộ từ vựng & Chấm nét viết chữ Hán</em>.
@@ -173,7 +175,7 @@
         <hr class="divider" />
 
         <div class="settings-section">
-          <h3>🎯 Mục tiêu & Giọng đọc</h3>
+          <h3 class="title-with-ico"><span data-ico="target"></span> Mục tiêu & Giọng đọc</h3>
           <div class="grid-2">
             <div>
               <label class="field-label" for="dailyGoalInput">Mục tiêu câu mỗi ngày</label>
@@ -182,10 +184,10 @@
             <div>
               <label class="field-label" for="speechRateSelect">Tốc độ đọc tiếng Trung mặc định</label>
               <select id="speechRateSelect" class="input">
-                <option value="0.75">Chậm rõ (0.75x - Hợp người mới)</option>
-                <option value="0.9">Hơi chậm (0.9x)</option>
-                <option value="1">Tự nhiên (1.0x)</option>
-                <option value="1.15">Nhanh (1.15x)</option>
+                <option value="0.75">Chậm rõ (0.75× — Hợp người mới)</option>
+                <option value="0.9">Hơi chậm (0.9×)</option>
+                <option value="1">Tự nhiên (1.0×)</option>
+                <option value="1.15">Nhanh (1.15×)</option>
               </select>
             </div>
           </div>
@@ -194,11 +196,11 @@
         <hr class="divider" />
 
         <div class="settings-section">
-          <h3>💾 Sao lưu & Khôi phục tiến độ</h3>
+          <h3 class="title-with-ico"><span data-ico="download"></span> Sao lưu & Khôi phục tiến độ</h3>
           <div class="btn-row">
-            <button class="btn btn-outline btn-sm" id="exportDataBtn" type="button">⬇ Xuất file sao lưu (.json)</button>
+            <button class="btn btn-outline btn-sm" id="exportDataBtn" type="button"><span data-ico="download"></span> Xuất file sao lưu (.json)</button>
             <label class="btn btn-outline btn-sm" style="cursor:pointer;">
-              ⬆ Khôi phục từ file
+              <span data-ico="upload"></span> Khôi phục từ file
               <input type="file" id="importDataInput" accept=".json" style="display:none;" />
             </label>
           </div>
@@ -212,7 +214,7 @@
     <div class="modal-card modal-sm">
       <div class="modal-header">
         <h2 id="wordModalTitle">Chi tiết từ vựng</h2>
-        <button class="icon-btn" id="closeWordModalBtn">✕</button>
+        <button class="icon-btn" id="closeWordModalBtn" data-ico="x"></button>
       </div>
       <div class="modal-body" id="wordModalBody"></div>
     </div>
@@ -220,15 +222,16 @@
 
   <!-- THANH ĐIỀU HƯỚNG DƯỚI CHO ĐIỆN THOẠI -->
   <nav class="mobile-bottom-nav" id="mobileBottomNav" aria-label="Điều hướng nhanh trên điện thoại">
-    <button class="mbn-item active" data-mbn="dashboard"><span>🏠</span><small>Trang chủ</small></button>
-    <button class="mbn-item" data-mbn="hsk1"><span>📗</span><small>HSK 1</small></button>
-    <button class="mbn-item" data-mbn="hsk2"><span>📘</span><small>HSK 2</small></button>
-    <button class="mbn-item" data-mbn="hsk3"><span>📕</span><small>HSK 3</small></button>
-    <button class="mbn-item" data-mbn="menu"><span>☰</span><small>Thêm</small></button>
+    <button class="mbn-item active" data-mbn="dashboard"><span data-ico="home"></span><small>Trang chủ</small></button>
+    <button class="mbn-item" data-mbn="hsk1"><span class="hsk-mark hsk-1">1</span><small>HSK 1</small></button>
+    <button class="mbn-item" data-mbn="hsk2"><span class="hsk-mark hsk-2">2</span><small>HSK 2</small></button>
+    <button class="mbn-item" data-mbn="hsk3"><span class="hsk-mark hsk-3">3</span><small>HSK 3</small></button>
+    <button class="mbn-item" data-mbn="menu"><span data-ico="menu"></span><small>Thêm</small></button>
   </nav>
 
   <div class="toast-stack" id="toastStack"></div>
 
+  <script src="js/icons.js"></script>
   <script src="js/data-curriculum.js"></script>
   <script src="js/data-syllabus.js"></script>
   <script src="js/storage.js"></script>

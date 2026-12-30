@@ -10,7 +10,7 @@ window.HANYU_SYLLABUS = (function () {
     HSK1: {
       id: "HSK1",
       code: "HSK 1",
-      icon: "📗",
+      levelNum: 1,
       accentClass: "course-hsk1",
       badgeClass: "badge-jade",
       title: "Giáo án HSK 1 — Nền tảng giao tiếp cơ bản",
@@ -240,7 +240,7 @@ window.HANYU_SYLLABUS = (function () {
     HSK2: {
       id: "HSK2",
       code: "HSK 2",
-      icon: "📘",
+      levelNum: 2,
       accentClass: "course-hsk2",
       badgeClass: "badge-indigo",
       title: "Giáo án HSK 2 — Sơ trung cấp thực dụng",
@@ -454,7 +454,7 @@ window.HANYU_SYLLABUS = (function () {
     HSK3: {
       id: "HSK3",
       code: "HSK 3",
-      icon: "📕",
+      levelNum: 3,
       accentClass: "course-hsk3",
       badgeClass: "badge-red",
       title: "Giáo án HSK 3 — Trung cấp ngữ pháp & đọc hiểu",

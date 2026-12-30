@@ -10,6 +10,8 @@ window.HANYU_DECKS_AI = (function () {
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;");
 
+  const I = (name, size = 16) => window.HANYU_ICONS.icon(name, size);
+
   function pyHtml(py) {
     const enabled = window.HANYU_STORE.getState().settings.toneColors;
     return window.HANYU_DATA.colorizePinyinHtml(py, enabled);
@@ -29,7 +31,7 @@ window.HANYU_DECKS_AI = (function () {
     container.innerHTML = `
       <div class="page-header">
         <div>
-          <h2>📚 Bộ Đề & Danh Sách Từ Vựng Của Tôi</h2>
+          <h2 class="title-with-ico">${I("folder", 24)} Bộ Đề & Danh Sách Từ Vựng Của Tôi</h2>
           <p>Tự nhập từ vựng từ giáo trình của bạn, dán hàng loạt hoặc nhờ Gemini AI tạo bộ từ theo chủ đề — sau đó luyện ngay bằng Trắc nghiệm, Nghe, Flashcard & Tập viết!</p>
         </div>
       </div>
@@ -37,7 +39,7 @@ window.HANYU_DECKS_AI = (function () {
       <div class="grid-2" style="margin-bottom:20px; align-items:start;">
         <!-- Tạo bộ đề thủ công -->
         <div class="card">
-          <div class="card-header"><h3 class="card-title">➕ Tạo bộ từ vựng mới</h3></div>
+          <div class="card-header"><h3 class="card-title title-with-ico">${I("plus", 17)} Tạo bộ từ vựng mới</h3></div>
           <label class="field-label" for="newDeckName">Tên bộ từ vựng</label>
           <input type="text" id="newDeckName" class="input" placeholder="VD: Bài 5 Giáo trình Hán ngữ / Từ vựng công ty" />
           <label class="field-label" for="newDeckDesc">Mô tả ngắn (tùy chọn)</label>
@@ -48,7 +50,7 @@ window.HANYU_DECKS_AI = (function () {
         <!-- Tạo bộ đề bằng AI -->
         <div class="card" style="border-color:var(--indigo);">
           <div class="card-header">
-            <h3 class="card-title">✨ Nhờ Gemini AI tạo bộ từ vựng</h3>
+            <h3 class="card-title title-with-ico">${I("sparkles", 17)} Nhờ Gemini AI tạo bộ từ vựng</h3>
             <span class="badge badge-indigo">Cần API Key</span>
           </div>
           <label class="field-label" for="aiDeckTopic">Nhập chủ đề hoặc danh sách từ tiếng Việt</label>
@@ -72,7 +74,7 @@ window.HANYU_DECKS_AI = (function () {
             </div>
           </div>
           <button class="btn btn-indigo" id="btnAiGenerateDeck" style="margin-top:12px; width:100%;" ${aiDeckGenerating ? "disabled" : ""}>
-            ${aiDeckGenerating ? "⏳ Gemini AI đang soạn từ vựng..." : "✨ AI tự điền Hán tự + Pinyin + Ví dụ"}
+            ${aiDeckGenerating ? "Gemini AI đang soạn từ vựng..." : I("sparkles", 15) + " AI tự điền Hán tự + Pinyin + Ví dụ"}
           </button>
         </div>
       </div>
@@ -82,7 +84,7 @@ window.HANYU_DECKS_AI = (function () {
         ${decks
           .map(
             (d) =>
-              `<button class="chip ${activeDeck && d.id === activeDeck.id ? "active" : ""}" data-sel-deck="${esc(d.id)}">📚 ${esc(d.name)} (${d.words.length})</button>`
+              `<button class="chip ${activeDeck && d.id === activeDeck.id ? "active" : ""}" data-sel-deck="${esc(d.id)}">${esc(d.name)} (${d.words.length})</button>`
           )
           .join("")}
       </div>
@@ -96,17 +98,17 @@ window.HANYU_DECKS_AI = (function () {
                   <p class="muted-text" style="margin:3px 0 0;">${esc(activeDeck.description || "Bộ từ vựng tự tạo")} · <strong>${activeDeck.words.length} từ</strong></p>
                 </div>
                 <div class="btn-row">
-                  <button class="btn btn-primary btn-sm" id="btnDeckQuiz">📝 Trắc nghiệm</button>
-                  <button class="btn btn-jade btn-sm" id="btnDeckListen">🎧 Luyện Nghe</button>
-                  <button class="btn btn-outline btn-sm" id="btnDeckFlashcard">🗂️ Flashcard</button>
-                  <button class="btn btn-indigo btn-sm" id="btnDeckAiQuiz">✨ AI tạo đề từ bộ này</button>
-                  <button class="btn btn-danger-soft btn-sm" id="btnDeleteDeck">🗑️ Xóa bộ</button>
+                  <button class="btn btn-primary btn-sm" id="btnDeckQuiz">${I("clipboard", 14)} Trắc nghiệm</button>
+                  <button class="btn btn-jade btn-sm" id="btnDeckListen">${I("headphones", 14)} Luyện Nghe</button>
+                  <button class="btn btn-outline btn-sm" id="btnDeckFlashcard">${I("layers", 14)} Flashcard</button>
+                  <button class="btn btn-indigo btn-sm" id="btnDeckAiQuiz">${I("sparkles", 14)} AI tạo đề từ bộ này</button>
+                  <button class="btn btn-danger-soft btn-sm" id="btnDeleteDeck">${I("trash", 14)} Xóa bộ</button>
                 </div>
               </div>
 
               <!-- Thêm từ nhanh -->
               <div style="background:var(--bg); border:1px solid var(--border); border-radius:14px; padding:14px; margin-bottom:16px;">
-                <div style="font-weight:700; font-size:13.5px; margin-bottom:8px;">Thêm từ vào bộ "${esc(activeDeck.name)}"</div>
+                <div style="font-weight:700; font-size:13.5px; margin-bottom:8px;">Thêm từ vào bộ “${esc(activeDeck.name)}”</div>
                 <div class="grid-4">
                   <input type="text" id="wHanzi" class="input" placeholder="Chữ Hán (vd: 咖啡)" />
                   <input type="text" id="wPinyin" class="input" placeholder="Pinyin (vd: kāfēi)" />
@@ -114,8 +116,8 @@ window.HANYU_DECKS_AI = (function () {
                   <input type="text" id="wExample" class="input" placeholder="Câu ví dụ (tùy chọn)" />
                 </div>
                 <div class="btn-row" style="margin-top:10px; justify-content:space-between;">
-                  <button class="btn btn-primary btn-sm" id="btnAddWord">+ Thêm 1 từ</button>
-                  <button class="btn btn-soft btn-sm" id="btnToggleBulk">📋 Nhập nhiều dòng cùng lúc (Paste)</button>
+                  <button class="btn btn-primary btn-sm" id="btnAddWord">${I("plus", 14)} Thêm 1 từ</button>
+                  <button class="btn btn-soft btn-sm" id="btnToggleBulk">${I("fileText", 14)} Nhập nhiều dòng cùng lúc</button>
                 </div>
 
                 <div id="bulkImportArea" style="display:none; margin-top:12px; padding-top:12px; border-top:1px solid var(--border);">
@@ -141,9 +143,9 @@ window.HANYU_DECKS_AI = (function () {
                               </div>
                             </div>
                             <div class="btn-row" style="gap:6px;">
-                              <button class="icon-btn" data-speak-w="${esc(w.hanzi)}" title="Phát âm">🔊</button>
-                              <button class="icon-btn" data-write-w="${idx}" title="Tập viết chữ này">🖌️</button>
-                              <button class="icon-btn" data-del-w="${idx}" title="Xóa từ">✕</button>
+                              <button class="icon-btn" data-speak-w="${esc(w.hanzi)}" title="Phát âm">${I("volume", 15)}</button>
+                              <button class="icon-btn" data-write-w="${idx}" title="Tập viết chữ này">${I("pen", 15)}</button>
+                              <button class="icon-btn" data-del-w="${idx}" title="Xóa từ">${I("x", 15)}</button>
                             </div>
                           </div>`
                         )
@@ -152,7 +154,7 @@ window.HANYU_DECKS_AI = (function () {
                   : `<div class="empty-state"><p>Bộ đề này chưa có từ nào. Hãy thêm từ ở khung trên!</p></div>`
               }
             </div>`
-          : `<div class="card empty-state"><div class="big-emoji">📚</div><h3>Chưa có bộ đề riêng nào</h3><p>Hãy tạo bộ từ vựng đầu tiên ở phía trên.</p></div>`
+          : `<div class="card empty-state"><div style="margin-bottom:8px; color:var(--text-soft);">${I("folder", 36)}</div><h3>Chưa có bộ đề riêng nào</h3><p>Hãy tạo bộ từ vựng đầu tiên ở phía trên.</p></div>`
       }
     `;
 
@@ -394,7 +396,7 @@ window.HANYU_DECKS_AI = (function () {
       ? `<div class="card" style="margin-bottom:18px; border-left:4px solid var(--amber); background:var(--amber-soft);">
           <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
             <div>
-              <strong>🔑 Chưa kết nối Gemini API Key</strong>
+              <strong class="title-with-ico">${I("key", 16)} Chưa kết nối Gemini API Key</strong>
               <p class="muted-text" style="margin:3px 0 0; color:var(--text);">Nhập API Key miễn phí từ Google AI Studio để kích hoạt Sinh đề tự động, Gia sư giải thích lỗi sai và Chấm nét viết chữ Hán.</p>
             </div>
             <button class="btn btn-primary btn-sm" id="btnOpenSettingsFromAi">Nhập Gemini API Key</button>
@@ -408,7 +410,7 @@ window.HANYU_DECKS_AI = (function () {
         <div class="grid-2" style="align-items:start;">
           <div class="card">
             <div class="card-header">
-              <h3 class="card-title">🪄 Sinh bộ bài tập mới với Gemini</h3>
+              <h3 class="card-title title-with-ico">${I("sparkles", 17)} Sinh bộ bài tập mới với Gemini</h3>
               <span class="badge badge-indigo">${esc(cfg.model)}</span>
             </div>
 
@@ -466,13 +468,13 @@ window.HANYU_DECKS_AI = (function () {
             </div>
 
             <button class="btn btn-primary btn-lg" id="btnRunAiGen" style="width:100%;" ${aiGenLoading ? "disabled" : ""}>
-              ${aiGenLoading ? "⏳ Gemini đang biên soạn bộ bài tập..." : "✨ Tạo bộ bài tập & Làm ngay"}
+              ${aiGenLoading ? "Gemini đang biên soạn bộ bài tập..." : I("sparkles", 16) + " Tạo bộ bài tập & Làm ngay"}
             </button>
           </div>
 
           <div class="card">
             <div class="card-header">
-              <h3 class="card-title">📂 Kho đề AI đã tạo (${aiSets.length})</h3>
+              <h3 class="card-title title-with-ico">${I("folder", 17)} Kho đề AI đã tạo (${aiSets.length})</h3>
             </div>
             ${
               aiSets.length
@@ -487,14 +489,14 @@ window.HANYU_DECKS_AI = (function () {
                           </div>
                           <div class="btn-row" style="gap:6px;">
                             <button class="btn btn-primary btn-sm" data-play-aiset="${esc(s.id)}">Làm bài</button>
-                            <button class="icon-btn" data-del-aiset="${esc(s.id)}" title="Xóa đề">✕</button>
+                            <button class="icon-btn" data-del-aiset="${esc(s.id)}" title="Xóa đề">${I("x", 15)}</button>
                           </div>
                         </div>`
                       )
                       .join("")}
                   </div>`
                 : `<div class="empty-state">
-                    <div class="big-emoji">🪄</div>
+                    <div style="margin-bottom:8px; color:var(--indigo);">${I("sparkles", 34)}</div>
                     <p>Chưa có bộ đề AI nào. Nhập một chủ đề bên trái để Gemini soạn đề trắc nghiệm, điền từ và sắp xếp câu hoàn toàn mới!</p>
                   </div>`
             }
@@ -506,7 +508,7 @@ window.HANYU_DECKS_AI = (function () {
         <div class="card">
           <div class="card-header">
             <div>
-              <h3 class="card-title">🧑‍🏫 Hỏi đáp Gia sư Tiếng Trung AI</h3>
+              <h3 class="card-title title-with-ico">${I("graduation", 18)} Hỏi đáp Gia sư Tiếng Trung AI</h3>
               <p class="muted-text" style="margin:2px 0 0; font-size:12.5px;">Hỏi phân biệt từ đồng nghĩa, sửa câu bạn tự đặt, hoặc nhờ dịch câu tự nhiên như người bản xứ.</p>
             </div>
             ${chat.length ? `<button class="btn btn-soft btn-sm" id="btnClearChat">Xóa lịch sử</button>` : ""}
@@ -533,7 +535,7 @@ window.HANYU_DECKS_AI = (function () {
                     .join("")
                 : `<div class="chat-msg ai">你好！(Nǐ hǎo!) Chào bạn, mình là Gia sư Tiếng Trung của Tiếng Trung San San. Bạn đang thắc mắc điểm ngữ pháp, cách phát âm hay muốn mình sửa câu tiếng Trung nào? Cứ hỏi nhé!</div>`
             }
-            ${tutorLoading ? `<div class="chat-msg ai">⏳ Gia sư AI đang soạn câu trả lời...</div>` : ""}
+            ${tutorLoading ? `<div class="chat-msg ai">Gia sư AI đang soạn câu trả lời...</div>` : ""}
           </div>
 
           <div class="input-row">
@@ -547,7 +549,7 @@ window.HANYU_DECKS_AI = (function () {
     container.innerHTML = `
       <div class="page-header">
         <div>
-          <h2>✨ Phòng AI Gia Sư & Tự Sinh Đề Thi (Gemini)</h2>
+          <h2 class="title-with-ico">${I("sparkles", 24)} Phòng AI Gia Sư & Tự Sinh Đề Thi (Gemini)</h2>
           <p>Tạo đề luyện tập không giới hạn theo đúng chủ đề bạn thích và hỏi đáp ngữ pháp 24/7.</p>
         </div>
       </div>
@@ -555,8 +557,8 @@ window.HANYU_DECKS_AI = (function () {
       ${keyBanner}
 
       <div class="tabs">
-        <button class="tab-btn ${aiStudioTab === "generator" ? "active" : ""}" data-aitab="generator">🪄 Tạo bộ bài tập AI</button>
-        <button class="tab-btn ${aiStudioTab === "tutor" ? "active" : ""}" data-aitab="tutor">🧑‍🏫 Trò chuyện Gia sư AI</button>
+        <button class="tab-btn ${aiStudioTab === "generator" ? "active" : ""}" data-aitab="generator">${I("sparkles", 14)} Tạo bộ bài tập AI</button>
+        <button class="tab-btn ${aiStudioTab === "tutor" ? "active" : ""}" data-aitab="tutor">${I("graduation", 14)} Trò chuyện Gia sư AI</button>
       </div>
 
       ${tabBody}

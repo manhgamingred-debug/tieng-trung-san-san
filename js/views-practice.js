@@ -19,6 +19,8 @@ window.HANYU_PRACTICE = (function () {
     return a;
   }
 
+  const I = (name, size = 16) => window.HANYU_ICONS.icon(name, size);
+
   function pyHtml(py) {
     const enabled = window.HANYU_STORE.getState().settings.toneColors;
     return window.HANYU_DATA.colorizePinyinHtml(py, enabled);
@@ -655,22 +657,22 @@ window.HANYU_PRACTICE = (function () {
     container.innerHTML = `
       <div class="page-header">
         <div>
-          <h2>📝 Trung tâm Làm Bài Tập Tiếng Trung</h2>
+          <h2 class="title-with-ico">${I("clipboard", 24)} Trung tâm Làm Bài Tập Tiếng Trung</h2>
           <p>Chọn trình độ hoặc bộ từ vựng của bạn, sau đó chọn dạng bài muốn rèn luyện.</p>
         </div>
-        ${mistakesCount > 0 ? `<button class="btn btn-primary" id="btnStartMistakes">🔁 Ôn Sổ lỗi sai (${mistakesCount})</button>` : ""}
+        ${mistakesCount > 0 ? `<button class="btn btn-primary" id="btnStartMistakes">${I("refresh", 15)} Ôn Sổ lỗi sai (${mistakesCount})</button>` : ""}
       </div>
 
       <div class="card" style="margin-bottom: 18px;">
         <div class="card-header" style="margin-bottom: 10px;">
           <h3 class="card-title">1. Chọn trình độ / Bộ từ vựng</h3>
-          <span class="badge badge-indigo">Phím tắt khi làm bài: 1–4 chọn đáp án · Enter câu tiếp · R nghe lại</span>
+          <span class="badge badge-indigo">Phím tắt: 1–4 chọn đáp án · Enter câu tiếp · R nghe lại</span>
         </div>
         <div class="chip-row" style="margin-bottom: 0;">
           ${levelChips
             .map(
               (c) =>
-                `<button class="chip ${selectedLevel === c.id ? "active" : ""}" data-lvl="${esc(c.id)}">${esc(c.label)}</button>`
+                `<button class="chip ${selectedLevel === c.id ? "active" : ""}" data-lvl="${esc(c.id)}">${esc(c.label.replace(/^📚\s*/, ""))}</button>`
             )
             .join("")}
         </div>
@@ -678,42 +680,42 @@ window.HANYU_PRACTICE = (function () {
 
       <div class="grid-3">
         <button class="mode-card" data-mode="vocab">
-          <div class="mode-card-icon">📖</div>
+          <div class="mode-icon-box">${I("bookOpen", 20)}</div>
           <h3>Trắc nghiệm Từ vựng & Pinyin</h3>
           <p>Luyện phản xạ Hán tự ↔ Nghĩa Việt ↔ Pinyin có phát âm chuẩn kèm câu ví dụ.</p>
           <span class="badge badge-red">8 câu / lượt</span>
         </button>
 
         <button class="mode-card" data-mode="listen">
-          <div class="mode-card-icon">🎧</div>
+          <div class="mode-icon-box amber">${I("headphones", 20)}</div>
           <h3>Luyện Nghe phát âm (TTS)</h3>
-          <p>Nghe giọng đọc tiếng Trung (tốc độ thường & chậm) và nhận diện mặt chữ, ý nghĩa.</p>
+          <p>Nghe giọng đọc tiếng Trung (1.0× & 0.65×) và nhận diện mặt chữ, ý nghĩa.</p>
           <span class="badge badge-amber">8 câu nghe</span>
         </button>
 
         <button class="mode-card" data-mode="tones">
-          <div class="mode-card-icon">🎵</div>
-          <h3>Phân biệt 4 Thanh điệu</h3>
-          <p>Rèn tai nghe chuẩn xác 4 thanh điệu tiếng Trung (mā/má/mǎ/mà, mǎi/mài, shuǐ/shuì...).</p>
+          <div class="mode-icon-box jade">${I("music", 20)}</div>
+          <h3>Phân biệt 4 Thanh điệu (ˉ ˊ ˇ ˋ)</h3>
+          <p>Rèn tai nghe chuẩn xác 4 thanh điệu tiếng Trung (<span class="pinyin-text">mā / má / mǎ / mà</span>...).</p>
           <span class="badge badge-jade">Nhập môn</span>
         </button>
 
         <button class="mode-card" data-mode="cloze">
-          <div class="mode-card-icon">🧩</div>
+          <div class="mode-icon-box indigo">${I("puzzle", 20)}</div>
           <h3>Điền từ vào chỗ trống</h3>
           <p>Thực hành lượng từ, trợ từ (的/地/得, 了/过), câu chữ 把/被, so sánh 比, liên từ HSK 1–3.</p>
           <span class="badge badge-indigo">Ngữ pháp trọng tâm</span>
         </button>
 
         <button class="mode-card" data-mode="scramble">
-          <div class="mode-card-icon">🔀</div>
+          <div class="mode-icon-box indigo">${I("shuffle", 20)}</div>
           <h3>Sắp xếp câu hoàn chỉnh</h3>
           <p>Ghép các thẻ từ thành câu đúng trật tự ngữ pháp tiếng Trung (thời gian, địa điểm, câu phức).</p>
           <span class="badge badge-indigo">Tư duy đặt câu</span>
         </button>
 
         <button class="mode-card" data-mode="reading">
-          <div class="mode-card-icon">📰</div>
+          <div class="mode-icon-box jade">${I("fileText", 20)}</div>
           <h3>Đọc hiểu đoạn văn ngắn</h3>
           <p>Đọc đoạn văn HSK 1–3, bật/tắt Pinyin, bấm nghe từng câu và trả lời câu hỏi đọc hiểu.</p>
           <span class="badge badge-jade">${window.HANYU_DATA.READING_PASSAGES.length} bài đọc</span>
@@ -722,7 +724,7 @@ window.HANYU_PRACTICE = (function () {
 
       <div class="card" style="margin-top: 18px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px;">
         <div>
-          <h3 class="card-title">🏆 Bài kiểm tra tổng hợp (Mixed HSK Mock)</h3>
+          <h3 class="card-title title-with-ico">${I("trophy", 18)} Bài kiểm tra tổng hợp (Mixed HSK Mock)</h3>
           <p class="muted-text" style="margin:4px 0 0;">Kết hợp Từ vựng, Nghe, Điền từ ngữ pháp và Sắp xếp câu trong cùng 1 đề thi nhanh 10 câu.</p>
         </div>
         <button class="btn btn-primary btn-lg" data-mode="mixed">Bắt đầu Đề tổng hợp →</button>
@@ -732,7 +734,7 @@ window.HANYU_PRACTICE = (function () {
         aiSets.length
           ? `<div class="card" style="margin-top: 18px;">
               <div class="card-header">
-                <h3 class="card-title">✨ Bộ đề do Gemini AI tạo gần đây</h3>
+                <h3 class="card-title title-with-ico">${I("sparkles", 17)} Bộ đề do Gemini AI tạo gần đây</h3>
                 <button class="btn btn-outline btn-sm" id="btnGoAiGen">+ Tạo đề AI mới</button>
               </div>
               <div class="grid-2">
@@ -815,21 +817,21 @@ window.HANYU_PRACTICE = (function () {
               <h2 style="margin:6px 0 0; font-size:21px;">${esc(p.title)}</h2>
             </div>
             <div class="btn-row">
-              <button class="btn btn-primary btn-sm" id="btnReadAll">🔊 Nghe cả đoạn</button>
-              <button class="btn btn-outline btn-sm" id="btnReadSlow">🐢 Đọc chậm</button>
+              <button class="btn btn-primary btn-sm" id="btnReadAll">${I("volume", 15)} Nghe cả đoạn</button>
+              <button class="btn btn-outline btn-sm" id="btnReadSlow">${I("gauge", 15)} Chậm (0.65×)</button>
               <button class="btn btn-soft btn-sm" id="btnTogglePy">${session.showPinyin ? "Ẩn Pinyin" : "Hiện Pinyin"}</button>
               <button class="btn btn-soft btn-sm" id="btnToggleVi">${session.showTranslation ? "Ẩn dịch" : "Xem bản dịch"}</button>
             </div>
           </div>
 
-          <p class="muted-text" style="margin-top:0; font-size:12.5px;">💡 Bấm vào bất kỳ câu tiếng Trung nào bên dưới để nghe phát âm riêng câu đó.</p>
+          <p class="muted-text title-with-ico" style="margin-top:0; font-size:12.5px;">${I("bulb", 14)} Bấm vào bất kỳ câu tiếng Trung nào bên dưới để nghe phát âm riêng câu đó.</p>
 
           <div>
             ${p.sentences
               .map(
                 (s, idx) => `
                 <div class="passage-sentence" data-speak-sent="${idx}">
-                  <div class="passage-zh">🔊 ${esc(s.zh)}</div>
+                  <div class="passage-zh" style="display:flex; justify-content:space-between; align-items:center; gap:8px;"><span>${esc(s.zh)}</span><span style="opacity:0.6;">${I("volume", 15)}</span></div>
                   ${session.showPinyin ? `<div class="passage-py">${pyHtml(s.py)}</div>` : ""}
                   ${session.showTranslation ? `<div class="passage-vi">${esc(s.vi)}</div>` : ""}
                 </div>`
@@ -966,7 +968,7 @@ window.HANYU_PRACTICE = (function () {
   function renderFinished(container) {
     const total = session.questions.length;
     const pct = Math.round((session.correctCount / Math.max(1, total)) * 100);
-    const emoji = pct >= 90 ? "🏆" : pct >= 70 ? "🎉" : "💪";
+    const iconName = pct >= 85 ? "trophy" : pct >= 60 ? "award" : "target";
     const comment =
       pct >= 90
         ? "Xuất sắc! Bạn nắm rất chắc phần này (太棒了 · Tài bàng le!)."
@@ -977,8 +979,8 @@ window.HANYU_PRACTICE = (function () {
     container.innerHTML = `
       <div class="quiz-shell">
         <div class="card" style="text-align:center; padding:36px 26px;">
-          <div style="font-size:56px; margin-bottom:8px;">${emoji}</div>
-          <h2 style="margin:0 0 6px; font-size:26px;">Hoàn thành: ${esc(session.title)}</h2>
+          <div style="width:68px; height:68px; margin:0 auto 14px; border-radius:20px; background:var(--amber-soft); color:var(--amber); display:grid; place-items:center;">${I(iconName, 34)}</div>
+          <h2 style="margin:0 0 6px; font-size:25px;">Hoàn thành: ${esc(session.title)}</h2>
           <p class="muted-text" style="max-width:480px; margin:0 auto 22px;">${comment}</p>
 
           <div class="grid-3" style="max-width:520px; margin:0 auto 24px;">
@@ -997,7 +999,7 @@ window.HANYU_PRACTICE = (function () {
           </div>
 
           <div class="btn-row" style="justify-content:center;">
-            <button class="btn btn-primary btn-lg" id="btnReplayMode">🔄 Làm lượt mới</button>
+            <button class="btn btn-primary btn-lg" id="btnReplayMode">${I("refresh", 16)} Làm lượt mới</button>
             <button class="btn btn-outline btn-lg" id="btnBackToLobby">${session.returnView ? "← Quay lại Giáo án" : "Về danh sách bài tập"}</button>
             <button class="btn btn-soft btn-lg" id="btnGoHome">Tổng quan</button>
           </div>
@@ -1037,8 +1039,8 @@ window.HANYU_PRACTICE = (function () {
     if (q.kind === "listen") {
       stimulusHtml = `
         <div style="text-align:center; padding:18px 0;">
-          <button class="audio-hero-btn" id="btnSpeakMain">🔊 Nghe phát âm</button>
-          <button class="btn btn-outline btn-sm" id="btnSpeakSlow" style="margin-left:8px;">🐢 Nghe chậm</button>
+          <button class="audio-hero-btn" id="btnSpeakMain">${I("volume", 18)} Nghe phát âm</button>
+          <button class="btn btn-outline btn-sm" id="btnSpeakSlow" style="margin-left:8px;">${I("gauge", 15)} Chậm (0.65×)</button>
           ${session.answered ? `<div class="hanzi-big" style="margin-top:16px;">${esc(q.hanzi)}</div><div style="font-size:18px;">${pyHtml(q.pinyin)}</div>` : ""}
         </div>`;
     } else if (q.kind === "tone") {
@@ -1046,8 +1048,8 @@ window.HANYU_PRACTICE = (function () {
         <div style="text-align:center; padding:10px 0;">
           <div class="hanzi-big">${esc(q.displayMain)}</div>
           <div class="btn-row" style="justify-content:center; margin-top:8px;">
-            <button class="audio-hero-btn" id="btnSpeakMain" style="padding:10px 20px; font-size:14.5px;">🔊 Nghe thanh điệu</button>
-            <button class="btn btn-outline btn-sm" id="btnSpeakSlow">🐢 Chậm</button>
+            <button class="audio-hero-btn" id="btnSpeakMain" style="padding:10px 20px; font-size:14.5px;">${I("volume", 16)} Nghe thanh điệu</button>
+            <button class="btn btn-outline btn-sm" id="btnSpeakSlow">${I("gauge", 15)} 0.65×</button>
           </div>
         </div>`;
     } else if (q.kind === "cloze") {
@@ -1059,14 +1061,14 @@ window.HANYU_PRACTICE = (function () {
         <div class="sentence-box">${htmlSent}</div>
         <div style="text-align:center;">
           ${session.showPyHint || session.answered ? `<div style="font-size:15px; margin-bottom:4px;">${pyHtml(q.pinyin)}</div>` : ""}
-          ${session.answered ? `<div class="muted-text">${esc(q.translation)}</div>` : `<button class="btn btn-soft btn-sm" id="btnHintPy">💡 Xem gợi ý Pinyin</button>`}
-          ${session.answered ? `<div style="margin-top:8px;"><button class="btn btn-outline btn-sm" id="btnSpeakMain">🔊 Nghe câu hoàn chỉnh</button></div>` : ""}
+          ${session.answered ? `<div class="muted-text">${esc(q.translation)}</div>` : `<button class="btn btn-soft btn-sm" id="btnHintPy">${I("bulb", 14)} Xem gợi ý Pinyin</button>`}
+          ${session.answered ? `<div style="margin-top:8px;"><button class="btn btn-outline btn-sm" id="btnSpeakMain">${I("volume", 15)} Nghe câu hoàn chỉnh</button></div>` : ""}
         </div>`;
     } else if (q.kind === "scramble") {
       stimulusHtml = `
         <div style="text-align:center; margin:8px 0 4px;">
-          <div style="font-size:16px; font-weight:700; color:var(--indigo);">🇻🇳 "${esc(q.translation)}"</div>
-          ${session.showPyHint || session.answered ? `<div style="font-size:14.5px; margin-top:4px;">${pyHtml(q.pinyin)}</div>` : `<button class="btn btn-soft btn-sm" id="btnHintPy" style="margin-top:8px;">💡 Gợi ý Pinyin</button>`}
+          <div style="font-size:16px; font-weight:700; color:var(--indigo);">Nghĩa: “${esc(q.translation)}”</div>
+          ${session.showPyHint || session.answered ? `<div style="font-size:14.5px; margin-top:4px;">${pyHtml(q.pinyin)}</div>` : `<button class="btn btn-soft btn-sm" id="btnHintPy" style="margin-top:8px;">${I("bulb", 14)} Gợi ý Pinyin</button>`}
         </div>
         <div class="scramble-answer-zone" id="scrambleAnswerZone">
           ${
@@ -1091,7 +1093,7 @@ window.HANYU_PRACTICE = (function () {
         ${
           !session.answered
             ? `<div class="btn-row" style="margin-top:14px; justify-content:space-between;">
-                <button class="btn btn-soft btn-sm" id="btnClearScramble">↺ Xếp lại</button>
+                <button class="btn btn-soft btn-sm" id="btnClearScramble">${I("undo", 14)} Xếp lại</button>
                 <button class="btn btn-primary" id="btnCheckScramble">Kiểm tra câu (Enter)</button>
               </div>`
             : ""
@@ -1109,8 +1111,8 @@ window.HANYU_PRACTICE = (function () {
           ${
             !q.isMeaningPrompt && q.speechText
               ? `<div class="btn-row" style="justify-content:center;">
-                  <button class="btn btn-outline btn-sm" id="btnSpeakMain">🔊 Phát âm</button>
-                  <button class="btn btn-soft btn-sm" id="btnSpeakSlow">🐢 Đọc chậm</button>
+                  <button class="btn btn-outline btn-sm" id="btnSpeakMain">${I("volume", 15)} Phát âm</button>
+                  <button class="btn btn-soft btn-sm" id="btnSpeakSlow">${I("gauge", 15)} Chậm (0.65×)</button>
                 </div>`
               : ""
           }
@@ -1142,15 +1144,15 @@ window.HANYU_PRACTICE = (function () {
 
     const feedbackHtml = session.answered
       ? `<div class="feedback-box ${session.lastCorrect ? "" : "wrong"}">
-          <div class="feedback-title">${session.lastCorrect ? "✅ Chính xác! (+10 XP)" : `❌ Chưa đúng — Đáp án chuẩn: ${esc(q.answer)}`}</div>
+          <div class="feedback-title title-with-ico">${session.lastCorrect ? I("checkCircle", 17) + " Chính xác! (+10 XP)" : I("xCircle", 17) + " Chưa đúng — Đáp án chuẩn: " + esc(q.answer)}</div>
           ${q.pinyin ? `<div class="feedback-text">${pyHtml(q.pinyin)}${q.translation ? ` — <em>${esc(q.translation)}</em>` : ""}</div>` : ""}
           <div class="feedback-text">${esc(q.explanation)}</div>
           <div class="btn-row" style="margin-top:12px; justify-content:space-between;">
             <div class="btn-row">
               <button class="btn btn-indigo btn-sm" id="btnAskAiExplain" ${session.aiExplainLoading ? "disabled" : ""}>
-                ${session.aiExplainLoading ? "⏳ Gia sư AI đang giải thích..." : "✨ Hỏi Gia sư AI giải thích sâu"}
+                ${session.aiExplainLoading ? "Gia sư AI đang giải thích..." : I("sparkles", 15) + " Hỏi Gia sư AI giải thích sâu"}
               </button>
-              ${q.speechText ? `<button class="btn btn-outline btn-sm" id="btnSpeakFeedback">🔊 Nghe lại</button>` : ""}
+              ${q.speechText ? `<button class="btn btn-outline btn-sm" id="btnSpeakFeedback">${I("volume", 15)} Nghe lại</button>` : ""}
             </div>
             <button class="btn btn-primary" id="btnNextQuestion">${session.idx + 1 >= session.questions.length ? "Xem tổng kết →" : "Câu tiếp theo (Enter) →"}</button>
           </div>

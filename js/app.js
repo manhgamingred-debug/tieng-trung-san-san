@@ -28,17 +28,28 @@ window.HANYU_UI = (function () {
     }, 3400);
   }
 
+  const I = (name, size = 16) => window.HANYU_ICONS.icon(name, size);
+  const HB = (n) => window.HANYU_ICONS.hskBadge(n);
+
+  function hydrateStaticIcons() {
+    document.querySelectorAll("[data-ico]").forEach((el) => {
+      const name = el.dataset.ico;
+      const size = el.classList.contains("nav-icon") ? 18 : 16;
+      el.innerHTML = I(name, size);
+    });
+  }
+
   function applyThemeAndToggles() {
     const s = window.HANYU_STORE.getState().settings;
     document.documentElement.setAttribute("data-theme", s.theme === "dark" ? "dark" : "light");
     const themeBtn = document.getElementById("toggleThemeBtn");
-    if (themeBtn) themeBtn.textContent = s.theme === "dark" ? "☀️" : "🌙";
+    if (themeBtn) themeBtn.innerHTML = I(s.theme === "dark" ? "sun" : "moon", 16);
 
     const toneBtn = document.getElementById("toggleToneColorsBtn");
     if (toneBtn) toneBtn.classList.toggle("active", !!s.toneColors);
 
     const soundBtn = document.getElementById("toggleSoundBtn");
-    if (soundBtn) soundBtn.textContent = s.soundEffects ? "🔊" : "🔇";
+    if (soundBtn) soundBtn.innerHTML = I(s.soundEffects ? "volume" : "volumeOff", 16);
 
     const aiDot = document.getElementById("aiStatusDot");
     if (aiDot) aiDot.classList.toggle("connected", !!(s.geminiKey && s.geminiKey.trim()));
@@ -74,7 +85,7 @@ window.HANYU_UI = (function () {
       if (rNext) rNext.textContent = `Còn ${Math.max(0, next.minXp - stats.xp)} XP lên ${next.title.split("·")[0].trim()}`;
     } else {
       if (rFill) rFill.style.width = "100%";
-      if (rNext) rNext.textContent = "Đỉnh cao Trạng Nguyên! 👑";
+      if (rNext) rNext.textContent = "Đỉnh cao Trạng Nguyên · 状元";
     }
 
     // Badges
@@ -147,9 +158,9 @@ window.HANYU_UI = (function () {
           <h2>你好！Chào mừng đến với Tiếng Trung San San</h2>
           <p>Học tiếng Trung bài bản theo 3 giáo án riêng biệt <strong>HSK 1 · HSK 2 · HSK 3</strong> (mỗi giáo án 5 bài học đầy đủ Từ vựng, Hội thoại, Ngữ pháp, Luyện tập & Tập viết chữ Hán) kết hợp Gia sư Gemini AI.</p>
           <div class="btn-row">
-            <button class="btn btn-primary btn-lg" id="heroStartHsk1">📗 Vào Giáo án HSK 1</button>
-            <button class="btn btn-outline btn-lg" id="heroStartHsk2" style="background:rgba(255,255,255,0.12); color:#fff; border-color:rgba(255,255,255,0.3);">📘 Giáo án HSK 2</button>
-            <button class="btn btn-outline btn-lg" id="heroStartHsk3" style="background:rgba(255,255,255,0.12); color:#fff; border-color:rgba(255,255,255,0.3);">📕 Giáo án HSK 3</button>
+            <button class="btn btn-primary btn-lg" id="heroStartHsk1">${HB(1)} Vào Giáo án HSK 1</button>
+            <button class="btn btn-outline btn-lg" id="heroStartHsk2" style="background:rgba(255,255,255,0.12); color:#fff; border-color:rgba(255,255,255,0.3);">${HB(2)} Giáo án HSK 2</button>
+            <button class="btn btn-outline btn-lg" id="heroStartHsk3" style="background:rgba(255,255,255,0.12); color:#fff; border-color:rgba(255,255,255,0.3);">${HB(3)} Giáo án HSK 3</button>
           </div>
         </div>
       </section>
@@ -180,8 +191,8 @@ window.HANYU_UI = (function () {
       <!-- 3 Giáo án HSK riêng biệt -->
       <div class="card" style="margin-bottom:20px;">
         <div class="card-header">
-          <h3 class="card-title">🧭 3 Giáo án học riêng biệt: HSK 1 · HSK 2 · HSK 3</h3>
-          <button class="btn btn-soft btn-sm" id="dashGoFoundations">🎵 Xem Nhập môn & Pinyin</button>
+          <h3 class="card-title title-with-ico">${I("compass", 18)} 3 Giáo án học riêng biệt: HSK 1 · HSK 2 · HSK 3</h3>
+          <button class="btn btn-soft btn-sm" id="dashGoFoundations">${I("music", 15)} Nhập môn & Pinyin</button>
         </div>
         <div class="grid-3">
           ${["HSK1", "HSK2", "HSK3"]
@@ -191,8 +202,8 @@ window.HANYU_UI = (function () {
               return `
                 <button class="dash-course-card" data-open-course="${cid.toLowerCase()}">
                   <div>
-                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-                      <span class="badge ${c.badgeClass}">${c.icon} Giáo án ${c.code}</span>
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                      <span class="title-with-ico">${HB(c.levelNum)} <strong style="font-size:13px;">Giáo án ${c.code}</strong></span>
                       <span style="font-size:12px; font-weight:700; color:var(--jade);">${p.done}/${p.total} bài</span>
                     </div>
                     <h3 style="margin:0 0 6px; font-size:16px; font-weight:800;">${esc(c.title.replace(/^Giáo án HSK \d+\s*—\s*/, ""))}</h3>
@@ -214,7 +225,7 @@ window.HANYU_UI = (function () {
         <!-- Sổ lỗi sai -->
         <div class="card">
           <div class="card-header">
-            <h3 class="card-title">📌 Sổ lỗi sai gần đây (${mistakes.length})</h3>
+            <h3 class="card-title title-with-ico">${I("bookmark", 17)} Sổ lỗi sai gần đây (${mistakes.length})</h3>
             ${mistakes.length ? `<button class="btn btn-primary btn-sm" id="dashReviewMistakes">Ôn ngay →</button>` : ""}
           </div>
           ${
@@ -228,7 +239,7 @@ window.HANYU_UI = (function () {
                       <div style="font-weight:700;">${esc(m.hanzi || m.answer)} <span class="badge badge-red">Sai ${m.wrongCount} lần</span></div>
                       <div class="muted-text" style="font-size:12.5px;">Đáp án: <strong>${esc(m.answer)}</strong> ${m.pinyin ? `(${py(m.pinyin)})` : ""}</div>
                     </div>
-                    <button class="icon-btn" data-dash-speak="${esc(m.hanzi || m.answer)}" title="Nghe">🔊</button>
+                    <button class="icon-btn" data-dash-speak="${esc(m.hanzi || m.answer)}" title="Nghe">${I("volume", 15)}</button>
                   </div>`
                   )
                   .join("")
@@ -239,7 +250,7 @@ window.HANYU_UI = (function () {
         <!-- Lịch sử làm bài -->
         <div class="card">
           <div class="card-header">
-            <h3 class="card-title">📊 Kết quả luyện tập gần đây</h3>
+            <h3 class="card-title title-with-ico">${I("barChart", 17)} Kết quả luyện tập gần đây</h3>
           </div>
           ${
             history.length
@@ -265,7 +276,7 @@ window.HANYU_UI = (function () {
       <!-- Tra cứu nhanh kho từ vựng -->
       <div class="card">
         <div class="card-header" style="flex-wrap:wrap;">
-          <h3 class="card-title">🔍 Kho từ vựng tích hợp (<span id="dictCountLabel">${filteredVocab.length}</span> từ)</h3>
+          <h3 class="card-title title-with-ico">${I("search", 17)} Kho từ vựng tích hợp (<span id="dictCountLabel">${filteredVocab.length}</span> từ)</h3>
           <div class="btn-row">
             <input type="text" id="dictSearchInput" class="input" style="width:230px; padding:7px 11px; font-size:13px;" placeholder="Tìm Hán tự, Pinyin hoặc nghĩa..." value="${esc(dictSearch)}" />
             <select id="dictLevelSelect" class="input" style="width:auto; padding:7px 10px; font-size:13px;">
@@ -311,8 +322,8 @@ window.HANYU_UI = (function () {
                   </div>
                 </div>
                 <div class="btn-row" style="gap:6px;">
-                  <button class="icon-btn" data-dash-speak="${esc(w.hanzi)}" title="Phát âm">🔊</button>
-                  <button class="icon-btn" data-dash-detail="${esc(w.id)}" title="Xem chi tiết">ℹ️</button>
+                  <button class="icon-btn" data-dash-speak="${esc(w.hanzi)}" title="Phát âm">${I("volume", 15)}</button>
+                  <button class="icon-btn" data-dash-detail="${esc(w.id)}" title="Xem chi tiết">${I("info", 15)}</button>
                 </div>
               </div>`
             )
@@ -379,21 +390,21 @@ window.HANYU_UI = (function () {
         <div style="font-size:21px; margin-top:4px;">${py(word.pinyin)}</div>
         <div style="font-size:18px; font-weight:800; color:var(--accent); margin-top:4px;">${esc(word.meaning)}</div>
         <div class="btn-row" style="justify-content:center; margin-top:10px;">
-          <button class="btn btn-primary btn-sm" id="wmSpeak">🔊 Phát âm</button>
-          <button class="btn btn-outline btn-sm" id="wmSpeakSlow">🐢 Đọc chậm</button>
-          ${firstHan ? `<button class="btn btn-soft btn-sm" id="wmWrite">🖌️ Tập viết "${esc(firstHan)}"</button>` : ""}
+          <button class="btn btn-primary btn-sm" id="wmSpeak">${I("volume", 15)} Phát âm</button>
+          <button class="btn btn-outline btn-sm" id="wmSpeakSlow">${I("gauge", 15)} Chậm (0.65×)</button>
+          ${firstHan ? `<button class="btn btn-soft btn-sm" id="wmWrite">${I("pen", 15)} Tập viết “${esc(firstHan)}”</button>` : ""}
         </div>
       </div>
       ${
         word.example
           ? `<div class="inline-notice">
-              <div style="font-weight:700; font-size:16px; font-family:var(--font-zh-sans);">${esc(word.example)}</div>
+              <div style="font-weight:600; font-size:16px; font-family:var(--font-zh-sans);">${esc(word.example)}</div>
               <div>${py(word.exPinyin || "")}</div>
               <div class="muted-text">${esc(word.exVi || "")}</div>
             </div>`
           : ""
       }
-      ${word.tip ? `<div class="inline-notice" style="margin-top:8px;">💡 <strong>Mẹo nhớ:</strong> ${esc(word.tip)}</div>` : ""}
+      ${word.tip ? `<div class="inline-notice" style="margin-top:8px;">${I("bulb", 15)} <strong>Mẹo nhớ:</strong> ${esc(word.tip)}</div>` : ""}
     `;
     modal.classList.add("open");
     modal.setAttribute("aria-hidden", "false");
@@ -653,6 +664,7 @@ window.HANYU_UI = (function () {
 
   async function boot() {
     await window.HANYU_STORE.init();
+    hydrateStaticIcons();
     bindGlobalEvents();
     refreshHeader();
     navigate("dashboard");

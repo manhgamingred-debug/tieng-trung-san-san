@@ -40,9 +40,10 @@
   --shadow-md: 0 8px 24px rgba(30, 26, 23, 0.08);
   --shadow-lg: 0 18px 44px rgba(30, 26, 23, 0.14);
 
-  --font-ui: "Be Vietnam Pro", "Segoe UI", system-ui, -apple-system, sans-serif;
-  --font-zh: "Noto Serif SC", "KaiTi", "STKaiti", "Microsoft YaHei", serif;
-  --font-zh-sans: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
+  --font-ui: "Be Vietnam Pro", "Noto Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-pinyin: "Noto Sans", "Segoe UI", system-ui, sans-serif;
+  --font-zh: "Noto Serif SC", "Songti SC", "KaiTi", "STKaiti", serif;
+  --font-zh-sans: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
 }
 
 [data-theme="dark"] {
@@ -87,8 +88,92 @@ html, body {
   background: var(--bg);
   color: var(--text);
   font-family: var(--font-ui);
-  line-height: 1.55;
+  line-height: 1.58;
+  letter-spacing: -0.005em;
+  text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Standard SVG icon & typography helpers */
+.ui-icon {
+  display: inline-block;
+  vertical-align: -0.18em;
+  flex-shrink: 0;
+}
+
+.title-with-ico {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pinyin-text {
+  font-family: var(--font-pinyin);
+  letter-spacing: 0.015em;
+  font-feature-settings: "kern" 1;
+}
+
+.hsk-mark {
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  display: inline-grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 800;
+  color: #fff;
+  flex-shrink: 0;
+  letter-spacing: 0;
+}
+.hsk-mark.hsk-1 { background: linear-gradient(145deg, #1E825E, #145C42); }
+.hsk-mark.hsk-2 { background: linear-gradient(145deg, #2D67A3, #1D4573); }
+.hsk-mark.hsk-3 { background: linear-gradient(145deg, #CE412E, #992618); }
+
+.rank-badge-glyph {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  border: 1px solid color-mix(in srgb, var(--accent) 26%, transparent);
+  color: var(--accent);
+  font-family: var(--font-zh);
+  font-size: 19px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.stat-ico {
+  display: inline-flex;
+  align-items: center;
+}
+.stat-pill.streak .stat-ico { color: var(--accent); }
+.stat-pill.goal .stat-ico { color: var(--jade); }
+
+.mode-icon-box {
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  background: var(--bg-subtle);
+  color: var(--accent);
+  display: grid;
+  place-items: center;
+  margin-bottom: 2px;
+}
+.mode-icon-box.jade { background: var(--jade-soft); color: var(--jade); }
+.mode-icon-box.indigo { background: var(--indigo-soft); color: var(--indigo); }
+.mode-icon-box.amber { background: var(--amber-soft); color: var(--amber); }
+
+.tone-mark-symbol {
+  font-family: var(--font-pinyin);
+  font-size: 16px;
+  font-weight: 800;
+  padding: 2px 9px;
+  border-radius: 8px;
+  background: var(--bg-subtle);
+  line-height: 1.2;
 }
 
 button, input, select, textarea {
@@ -97,11 +182,11 @@ button, input, select, textarea {
 }
 
 /* Tone color utility classes */
-.tone-1 { color: var(--tone-1); font-weight: 600; }
-.tone-2 { color: var(--tone-2); font-weight: 600; }
-.tone-3 { color: var(--tone-3); font-weight: 600; }
-.tone-4 { color: var(--tone-4); font-weight: 600; }
-.tone-5 { color: var(--tone-5); font-weight: 500; }
+.tone-1 { color: var(--tone-1); font-weight: 600; font-family: var(--font-pinyin); }
+.tone-2 { color: var(--tone-2); font-weight: 600; font-family: var(--font-pinyin); }
+.tone-3 { color: var(--tone-3); font-weight: 600; font-family: var(--font-pinyin); }
+.tone-4 { color: var(--tone-4); font-weight: 600; font-family: var(--font-pinyin); }
+.tone-5 { color: var(--tone-5); font-weight: 500; font-family: var(--font-pinyin); }
 
 /* APP SHELL LAYOUT */
 .app-shell {
@@ -200,7 +285,7 @@ button, input, select, textarea {
   border-color: rgba(200, 62, 43, 0.22);
 }
 
-.nav-icon { font-size: 17px; width: 22px; text-align: center; }
+.nav-icon { width: 22px; height: 22px; display: inline-grid; place-items: center; flex-shrink: 0; }
 .nav-label { flex: 1; }
 
 .nav-badge {
@@ -972,7 +1057,8 @@ button, input, select, textarea {
 
 .hanzi-big {
   font-family: var(--font-zh);
-  font-size: 56px;
+  font-size: 58px;
+  font-weight: 600;
   line-height: 1.25;
   text-align: center;
   margin: 12px 0 6px;
@@ -980,9 +1066,10 @@ button, input, select, textarea {
 
 .sentence-box {
   font-family: var(--font-zh-sans);
-  font-size: 25px;
-  line-height: 1.6;
-  font-weight: 600;
+  font-size: 24px;
+  line-height: 1.65;
+  font-weight: 500;
+  letter-spacing: 0.02em;
   padding: 18px 20px;
   background: var(--bg);
   border: 1px solid var(--border);
@@ -1153,9 +1240,9 @@ button, input, select, textarea {
   transition: border-color 0.15s ease;
 }
 .passage-sentence:hover { border-color: var(--border-strong); }
-.passage-zh { font-family: var(--font-zh-sans); font-size: 20px; font-weight: 600; }
-.passage-py { font-size: 13.5px; margin-top: 2px; }
-.passage-vi { font-size: 13px; color: var(--text-muted); margin-top: 3px; font-style: italic; }
+.passage-zh { font-family: var(--font-zh-sans); font-size: 19.5px; font-weight: 500; letter-spacing: 0.02em; line-height: 1.55; }
+.passage-py { font-family: var(--font-pinyin); font-size: 14px; margin-top: 3px; }
+.passage-vi { font-size: 13.2px; color: var(--text-muted); margin-top: 3px; }
 
 /* HANZI WRITING STUDIO */
 .writing-layout {
@@ -1476,8 +1563,8 @@ button, input, select, textarea {
     color: var(--text-muted);
     font-weight: 700;
   }
-  .mbn-item span { font-size: 18px; line-height: 1.1; }
-  .mbn-item small { font-size: 11px; }
+  .mbn-item span { display: inline-grid; place-items: center; height: 22px; }
+  .mbn-item small { font-size: 11px; margin-top: 2px; }
   .mbn-item.active {
     color: var(--accent);
     background: var(--accent-soft);
@@ -1487,8 +1574,15 @@ button, input, select, textarea {
 }
 
 @media (max-width: 640px) {
+  html, body { overflow-x: hidden; }
   .view-container { padding: 14px 12px 92px; }
-  .topbar { padding: 10px 12px; }
+  .topbar { padding: 8px 10px; gap: 6px; flex-wrap: nowrap; }
+  .topbar-left, .topbar-right, .topbar-stats { gap: 5px; }
+  .stat-pill { padding: 5px 8px; font-size: 12px; gap: 4px; }
+  .mini-bar { display: none; }
+  .pill-toggle { padding: 5px 8px; }
+  .icon-btn { width: 32px; height: 32px; font-size: 14px; }
+  #openSettingsBtn { padding: 6px 9px; font-size: 12px; white-space: nowrap; }
   .hide-sm { display: none; }
   .grid-2, .grid-3, .options-grid { grid-template-columns: 1fr; }
   .srs-rating-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
