@@ -51,6 +51,10 @@ window.HANYU_UI = (function () {
     const soundBtn = document.getElementById("toggleSoundBtn");
     if (soundBtn) soundBtn.innerHTML = I(s.soundEffects ? "volume" : "volumeOff", 16);
 
+    const fxBtn = document.getElementById("toggleFxBtn");
+    if (fxBtn) fxBtn.classList.toggle("fx-active", s.animations !== false);
+    if (window.HANYU_FX) window.HANYU_FX.applySetting();
+
     const aiDot = document.getElementById("aiStatusDot");
     if (aiDot) aiDot.classList.toggle("connected", !!(s.geminiKey && s.geminiKey.trim()));
   }
@@ -62,7 +66,11 @@ window.HANYU_UI = (function () {
     const todayPct = Math.min(100, Math.round((stats.todayCount / goal) * 100));
 
     const elStreak = document.getElementById("topStreak");
-    if (elStreak) elStreak.textContent = String(stats.streak || 0);
+    if (elStreak) {
+      elStreak.textContent = String(stats.streak || 0);
+      const pill = elStreak.closest(".stat-pill.streak");
+      if (pill) pill.classList.toggle("has-streak", (stats.streak || 0) > 0);
+    }
     const elToday = document.getElementById("topToday");
     if (elToday) elToday.textContent = `${stats.todayCount || 0}/${goal}`;
     const elGoalFill = document.getElementById("topGoalFill");
@@ -566,6 +574,8 @@ window.HANYU_UI = (function () {
     document.getElementById("speechRateSelect").value = String(s.speechRate || 1);
     const autoChk = document.getElementById("autoUpdateCheckbox");
     if (autoChk) autoChk.checked = s.autoUpdate !== false;
+    const animChk = document.getElementById("animationsCheckbox");
+    if (animChk) animChk.checked = s.animations !== false;
     if (window.HANYU_UPDATER) window.HANYU_UPDATER.updateVersionLabels();
     const resEl = document.getElementById("aiTestResult");
     resEl.style.display = "none";
@@ -625,6 +635,7 @@ window.HANYU_UI = (function () {
     }
 
     if (typeof afterNavCb === "function") afterNavCb();
+    if (window.HANYU_FX) window.HANYU_FX.animateView(container);
     window.scrollTo({ top: 0, behavior: "instant" });
   }
 
@@ -679,6 +690,18 @@ window.HANYU_UI = (function () {
       navigate(currentView);
     });
 
+    const fxBtnEl = document.getElementById("toggleFxBtn");
+    if (fxBtnEl) {
+      fxBtnEl.addEventListener("click", () => {
+        const s = window.HANYU_STORE.getState().settings;
+        s.animations = s.animations === false ? true : false;
+        window.HANYU_STORE.save();
+        applyThemeAndToggles();
+        if (s.animations && window.HANYU_FX) window.HANYU_FX.burst(fxBtnEl, 16);
+        toast(s.animations ? "Đã bật hiệu ứng chuyển động & pháo giấy" : "Đã tắt hiệu ứng (chế độ tối giản)");
+      });
+    }
+
     document.getElementById("toggleSoundBtn").addEventListener("click", () => {
       const s = window.HANYU_STORE.getState().settings;
       s.soundEffects = !s.soundEffects;
@@ -725,6 +748,8 @@ window.HANYU_UI = (function () {
       s.speechRate = Number(document.getElementById("speechRateSelect").value) || 1;
       const autoChk = document.getElementById("autoUpdateCheckbox");
       if (autoChk) s.autoUpdate = !!autoChk.checked;
+      const animChk = document.getElementById("animationsCheckbox");
+      if (animChk) s.animations = !!animChk.checked;
       window.HANYU_STORE.save();
       refreshHeader();
       if (window.HANYU_UPDATER) window.HANYU_UPDATER.updateVersionLabels();
@@ -740,6 +765,24 @@ window.HANYU_UI = (function () {
         window.HANYU_STORE.save();
         if (window.HANYU_UPDATER) window.HANYU_UPDATER.updateVersionLabels();
         toast(s.autoUpdate ? "Đã bật tự động cập nhật phiên bản mới" : "Đã tắt tự động tải lại khi có bản mới");
+      });
+    }
+
+    const animChkEl = document.getElementById("animationsCheckbox");
+    if (animChkEl) {
+      animChkEl.addEventListener("change", () => {
+        const s = window.HANYU_STORE.getState().settings;
+        s.animations = !!animChkEl.checked;
+        window.HANYU_STORE.save();
+        applyThemeAndToggles();
+        toast(s.animations ? "Đã bật hiệu ứng chuyển động & pháo giấy" : "Đã tắt hiệu ứng");
+      });
+    }
+
+    const demoFxEl = document.getElementById("demoFxBtn");
+    if (demoFxEl) {
+      demoFxEl.addEventListener("click", () => {
+        if (window.HANYU_FX) window.HANYU_FX.demo(demoFxEl);
       });
     }
 

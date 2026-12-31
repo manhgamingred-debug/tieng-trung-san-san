@@ -25,6 +25,7 @@ window.HANYU_STORE = (function () {
         speechRate: 1.0,
         dailyGoal: 20,
         autoUpdate: true,
+        animations: true,
         geminiKey: "",
         geminiModel: "gemini-helium"
       },
@@ -178,6 +179,7 @@ window.HANYU_STORE = (function () {
   }
 
   function recordAnswer({ isCorrect, xpGain, wordId, mistakeInfo }) {
+    const prevRank = getRank().current;
     const today = todayStr();
     if (state.stats.todayDate !== today) {
       state.stats.todayDate = today;
@@ -246,6 +248,11 @@ window.HANYU_STORE = (function () {
     }
 
     save();
+
+    const newRank = getRank().current;
+    if (newRank && prevRank && newRank.minXp > prevRank.minXp && window.HANYU_FX) {
+      setTimeout(() => window.HANYU_FX.celebrateRankUp(newRank), 350);
+    }
   }
 
   function rateFlashcard(wordId, quality) {
@@ -280,6 +287,11 @@ window.HANYU_STORE = (function () {
     );
     if (state.history.length > 40) state.history.length = 40;
     save();
+
+    const newRank = getRank().current;
+    if (newRank && prevRank && newRank.minXp > prevRank.minXp && window.HANYU_FX) {
+      setTimeout(() => window.HANYU_FX.celebrateRankUp(newRank), 350);
+    }
   }
 
   function toggleWritingMastered(char) {

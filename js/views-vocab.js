@@ -436,7 +436,10 @@ window.HANYU_VOCAB_VIEW = (function () {
       btn.addEventListener("click", (e) => {
         e.stopPropagation();
         const w = all.find((x) => x.id === btn.dataset.vcSave);
-        if (w) saveWordQuick(w);
+        if (w) {
+          saveWordQuick(w);
+          if (window.HANYU_FX) window.HANYU_FX.burst(btn, 14);
+        }
       });
     });
   }

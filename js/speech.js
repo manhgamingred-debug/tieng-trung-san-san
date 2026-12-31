@@ -53,6 +53,11 @@ window.HANYU_SPEECH = (function () {
       if (opts.onStart) utter.onstart = opts.onStart;
       if (opts.onEnd) utter.onend = opts.onEnd;
       if (opts.onEnd) utter.onerror = opts.onEnd;
+      if (window.HANYU_FX && opts.anchorEl) {
+        window.HANYU_FX.pulseSpeak(opts.anchorEl);
+      } else if (window.HANYU_FX && document.activeElement && document.activeElement.tagName === "BUTTON") {
+        window.HANYU_FX.pulseSpeak(document.activeElement);
+      }
       window.speechSynthesis.speak(utter);
     } catch (e) {
       console.warn("TTS error:", e);
@@ -109,6 +114,16 @@ window.HANYU_SPEECH = (function () {
         playTone(659.25, 0.1, 0.14, "sine", 0.08);
         playTone(783.99, 0.2, 0.16, "sine", 0.09);
         playTone(1046.5, 0.32, 0.32, "sine", 0.1);
+      } else if (kind === "combo") {
+        playTone(659.25, 0, 0.11, "sine", 0.08);
+        playTone(880.0, 0.08, 0.13, "sine", 0.09);
+        playTone(1174.66, 0.16, 0.22, "sine", 0.09);
+      } else if (kind === "levelup") {
+        playTone(523.25, 0, 0.12, "triangle", 0.09);
+        playTone(659.25, 0.1, 0.12, "triangle", 0.09);
+        playTone(783.99, 0.2, 0.14, "triangle", 0.1);
+        playTone(1046.5, 0.31, 0.16, "sine", 0.11);
+        playTone(1318.5, 0.44, 0.36, "sine", 0.11);
       } else if (kind === "click") {
         playTone(520, 0, 0.05, "sine", 0.03);
       }

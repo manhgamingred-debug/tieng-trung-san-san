@@ -457,6 +457,7 @@ window.HANYU_PRACTICE = (function () {
       questions,
       idx: 0,
       correctCount: 0,
+      combo: 0,
       answered: false,
       lastCorrect: false,
       userAnswer: null,
@@ -490,6 +491,7 @@ window.HANYU_PRACTICE = (function () {
       questions,
       idx: 0,
       correctCount: 0,
+      combo: 0,
       answered: false,
       lastCorrect: false,
       userAnswer: null,
@@ -634,6 +636,7 @@ window.HANYU_PRACTICE = (function () {
       questions,
       idx: 0,
       correctCount: 0,
+      combo: 0,
       answered: false,
       lastCorrect: false,
       userAnswer: null,
@@ -688,9 +691,14 @@ window.HANYU_PRACTICE = (function () {
     session.answered = true;
     session.lastCorrect = isCorrect;
     session.userAnswer = value;
-    if (isCorrect) session.correctCount += 1;
+    if (isCorrect) {
+      session.correctCount += 1;
+      session.combo = (session.combo || 0) + 1;
+    } else {
+      session.combo = 0;
+    }
 
-    window.HANYU_SPEECH.playSfx(isCorrect ? "correct" : "wrong");
+    window.HANYU_SPEECH.playSfx(isCorrect ? (session.combo >= 3 && session.combo % 3 === 0 ? "combo" : "correct") : "wrong");
     if (q.speechText) {
       setTimeout(() => window.HANYU_SPEECH.speak(q.speechText), 180);
     }
@@ -716,6 +724,19 @@ window.HANYU_PRACTICE = (function () {
 
     window.HANYU_UI.refreshHeader();
     render();
+
+    if (window.HANYU_FX) {
+      const card = document.querySelector(".question-card");
+      if (isCorrect) {
+        const hitBtn = document.querySelector(".option-btn.correct") || card;
+        window.HANYU_FX.pop(hitBtn);
+        window.HANYU_FX.burst(hitBtn, session.combo >= 3 ? 24 : 16);
+        window.HANYU_FX.floatXp(10, hitBtn);
+        if (session.combo >= 2) window.HANYU_FX.showCombo(session.combo);
+      } else {
+        window.HANYU_FX.shake(card);
+      }
+    }
   }
 
   function submitScramble() {
@@ -731,9 +752,14 @@ window.HANYU_PRACTICE = (function () {
     session.answered = true;
     session.lastCorrect = isCorrect;
     session.userAnswer = built;
-    if (isCorrect) session.correctCount += 1;
+    if (isCorrect) {
+      session.correctCount += 1;
+      session.combo = (session.combo || 0) + 1;
+    } else {
+      session.combo = 0;
+    }
 
-    window.HANYU_SPEECH.playSfx(isCorrect ? "correct" : "wrong");
+    window.HANYU_SPEECH.playSfx(isCorrect ? (session.combo >= 3 ? "combo" : "correct") : "wrong");
     setTimeout(() => window.HANYU_SPEECH.speak(q.speechText || q.answer), 180);
 
     window.HANYU_STORE.recordAnswer({
@@ -756,6 +782,19 @@ window.HANYU_PRACTICE = (function () {
 
     window.HANYU_UI.refreshHeader();
     render();
+
+    if (window.HANYU_FX) {
+      const card = document.querySelector(".question-card");
+      if (isCorrect) {
+        const zone = document.getElementById("scrambleAnswerZone") || card;
+        window.HANYU_FX.pop(zone);
+        window.HANYU_FX.burst(zone, 22);
+        window.HANYU_FX.floatXp(15, zone);
+        if (session.combo >= 2) window.HANYU_FX.showCombo(session.combo);
+      } else {
+        window.HANYU_FX.shake(card);
+      }
+    }
   }
 
   function nextQuestion() {
@@ -771,6 +810,10 @@ window.HANYU_PRACTICE = (function () {
       });
       window.HANYU_UI.refreshHeader();
       render();
+      if (window.HANYU_FX) {
+        const pct = Math.round((session.correctCount / Math.max(1, session.questions.length)) * 100);
+        if (pct >= 60) window.HANYU_FX.confetti(pct >= 85 ? "mega" : "normal");
+      }
       return;
     }
     session.idx += 1;
@@ -1163,6 +1206,11 @@ window.HANYU_PRACTICE = (function () {
         window.HANYU_SPEECH.playSfx(ok === p.questions.length ? "complete" : "correct");
         window.HANYU_UI.refreshHeader();
         render();
+        if (window.HANYU_FX && ok > 0) {
+          if (ok === p.questions.length) window.HANYU_FX.confetti("mega");
+          else window.HANYU_FX.burst(btnSub, 22);
+          window.HANYU_FX.floatXp(ok * 15);
+        }
       });
     }
 
@@ -1496,8 +1544,13 @@ window.HANYU_PRACTICE = (function () {
         session.answered = true;
         session.lastCorrect = ok;
         session.userAnswer = raw;
-        if (ok) session.correctCount += 1;
-        window.HANYU_SPEECH.playSfx(ok ? "correct" : "wrong");
+        if (ok) {
+          session.correctCount += 1;
+          session.combo = (session.combo || 0) + 1;
+        } else {
+          session.combo = 0;
+        }
+        window.HANYU_SPEECH.playSfx(ok ? (session.combo >= 3 ? "combo" : "correct") : "wrong");
         window.HANYU_SPEECH.speak(q.hanzi);
         window.HANYU_STORE.recordAnswer({
           isCorrect: ok,
@@ -1517,6 +1570,16 @@ window.HANYU_PRACTICE = (function () {
         });
         window.HANYU_UI.refreshHeader();
         render();
+        if (window.HANYU_FX) {
+          const card = document.querySelector(".question-card");
+          if (ok) {
+            window.HANYU_FX.burst(card, 20);
+            window.HANYU_FX.floatXp(12, card);
+            if (session.combo >= 2) window.HANYU_FX.showCombo(session.combo);
+          } else {
+            window.HANYU_FX.shake(card);
+          }
+        }
       };
       checkTyp.addEventListener("click", submitTyping);
       typInp.addEventListener("keydown", (e) => {

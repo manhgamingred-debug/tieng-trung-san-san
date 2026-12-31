@@ -576,11 +576,19 @@ window.HANYU_STUDY = (function () {
           quizMistakes = data.totalMistakes;
           if (misTxt) misTxt.textContent = String(quizMistakes);
           window.HANYU_SPEECH.playSfx("wrong");
+          if (window.HANYU_FX) window.HANYU_FX.shake(container.querySelector(".mizige-frame"));
           setHwStatus(`Chưa đúng Nét ${data.strokeNum + 1}! Hãy vẽ đúng vị trí và chiều nét (sai 2 lần sẽ tự gợi ý).`, "err");
         },
         onComplete: (summary) => {
           window.HANYU_SPEECH.playSfx("complete");
           window.HANYU_SPEECH.speak(activeWriteItem.char);
+          if (window.HANYU_FX) {
+            const frame = container.querySelector(".mizige-frame");
+            window.HANYU_FX.glow(frame);
+            window.HANYU_FX.burst(frame, 28);
+            window.HANYU_FX.confetti("normal");
+            window.HANYU_FX.floatXp(15, frame);
+          }
           setHwStatus(
             `Xuất sắc! Hoàn thành chuẩn ${officialTotalStrokes} nét chữ “${activeWriteItem.char}” (nhầm ${summary.totalMistakes} lần).`,
             "ok"
@@ -1038,6 +1046,14 @@ window.HANYU_STUDY = (function () {
         const q = Number(btn.dataset.rate);
         window.HANYU_STORE.rateFlashcard(word.id, q);
         window.HANYU_SPEECH.playSfx(q >= 3 ? "correct" : "click");
+        if (window.HANYU_FX) {
+          if (q >= 3) {
+            window.HANYU_FX.burst(btn, 16);
+            window.HANYU_FX.floatXp(8, btn);
+          } else if (q === 1) {
+            window.HANYU_FX.shake(container.querySelector(".flashcard-scene"));
+          }
+        }
         if (q === 1) {
           // Đưa thẻ quên quay lại gần cuối để ôn lại trong phiên này
           fcQueue.push(word);

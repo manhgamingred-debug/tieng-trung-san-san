@@ -2348,6 +2348,262 @@ button, input, select, textarea {
   .update-banner { margin: 10px 12px 0; padding: 10px 12px; }
 }
 
+/* ==========================================================================
+   HỆ THỐNG HIỆU ỨNG TƯƠNG TÁC & CHÚC MỪNG (HANYU_FX)
+   ========================================================================== */
+.fx-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 420;
+}
+
+/* Chuyển cảnh mượt khi đổi trang */
+@keyframes fxViewEnter {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.fx-view-enter {
+  animation: fxViewEnter 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Xuất hiện lần lượt cho thẻ nội dung */
+@keyframes fxStaggerIn {
+  from { opacity: 0; transform: translateY(10px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.fx-stagger-item {
+  animation: fxStaggerIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--stagger-i, 0) * 28ms);
+}
+
+/* Nhấn nút có độ nảy xúc giác */
+.btn:not(:disabled):active,
+.option-btn:not(:disabled):active,
+.chip:active,
+.mode-card:active,
+.dash-course-card:active,
+.skill-mini-card:active,
+.icon-btn:active,
+.srs-btn:active,
+.word-tile:not(:disabled):active {
+  transform: scale(0.965);
+}
+
+/* Phản hồi đúng (bật nhẹ), sai (rung lắc ngang), hoàn thành (hào quang ngọc) */
+@keyframes fxPop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.045); }
+  75% { transform: scale(0.985); }
+  100% { transform: scale(1); }
+}
+.fx-pop {
+  animation: fxPop 0.34s cubic-bezier(0.22, 1.25, 0.36, 1);
+}
+
+@keyframes fxShake {
+  0%, 100% { transform: translateX(0); }
+  18% { transform: translateX(-7px); }
+  36% { transform: translateX(6px); }
+  54% { transform: translateX(-5px); }
+  74% { transform: translateX(3px); }
+}
+.fx-shake {
+  animation: fxShake 0.38s ease-in-out;
+}
+
+@keyframes fxGlowJade {
+  0% { box-shadow: 0 0 0 0 rgba(30, 142, 90, 0.55); }
+  50% { box-shadow: 0 0 0 12px rgba(30, 142, 90, 0.16); }
+  100% { box-shadow: var(--shadow-md); }
+}
+.fx-glow-jade {
+  animation: fxGlowJade 0.9s ease-out;
+  border-color: var(--jade) !important;
+}
+
+/* Sóng âm lan tỏa khi phát âm TTS */
+@keyframes fxSpeakRipple {
+  0% { box-shadow: 0 0 0 0 rgba(43, 70, 119, 0.48); }
+  70% { box-shadow: 0 0 0 10px rgba(43, 70, 119, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(43, 70, 119, 0); }
+}
+.fx-speaking {
+  animation: fxSpeakRipple 0.68s ease-out;
+}
+
+/* Ánh sáng quét nhẹ trên thanh tiến độ */
+@keyframes fxProgressShine {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+.progress-fill,
+.rank-progress-fill,
+.mini-bar-fill {
+  background-size: 200% 100%;
+  transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.progress-fill {
+  background-image: linear-gradient(90deg, var(--accent) 0%, #E06D3B 50%, var(--accent) 100%);
+  animation: fxProgressShine 3.6s linear infinite;
+}
+
+/* Nhịp tim nhẹ cho chuỗi Streak khi đang học */
+@keyframes fxFlamePulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.14); }
+}
+.stat-pill.streak.has-streak .stat-ico {
+  display: inline-grid;
+  place-items: center;
+  animation: fxFlamePulse 2.2s ease-in-out infinite;
+}
+
+/* Hộp phản hồi bài tập bật lên mượt */
+@keyframes fxFeedbackIn {
+  from { opacity: 0; transform: translateY(8px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.feedback-box {
+  animation: fxFeedbackIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Điểm +XP bay lên */
+@keyframes fxFloatXp {
+  0% { opacity: 0; transform: translate(-50%, 6px) scale(0.8); }
+  18% { opacity: 1; transform: translate(-50%, -6px) scale(1.08); }
+  75% { opacity: 1; transform: translate(-50%, -36px) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -54px) scale(0.94); }
+}
+.fx-float-xp {
+  position: fixed;
+  z-index: 430;
+  pointer-events: none;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #1E8E5A, #15803D);
+  color: #FFFFFF;
+  font-weight: 800;
+  font-size: 13.5px;
+  letter-spacing: 0.2px;
+  box-shadow: 0 6px 18px rgba(30, 142, 90, 0.35);
+  animation: fxFloatXp 0.92s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  white-space: nowrap;
+}
+
+/* Huy hiệu Combo chuỗi đúng liên tiếp */
+@keyframes fxComboPop {
+  0% { opacity: 0; transform: translate(-50%, -18px) scale(0.75); }
+  20% { opacity: 1; transform: translate(-50%, 0) scale(1.06); }
+  32% { transform: translate(-50%, 0) scale(1); }
+  82% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -12px) scale(0.92); }
+}
+.fx-combo-pill {
+  position: fixed;
+  top: 72px;
+  left: 50%;
+  z-index: 435;
+  pointer-events: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #D97706, #C83E37);
+  color: #FFFFFF;
+  font-size: 13.5px;
+  box-shadow: 0 10px 26px rgba(200, 62, 55, 0.32);
+  animation: fxComboPop 1.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  white-space: nowrap;
+}
+.fx-combo-pill.mega {
+  background: linear-gradient(135deg, #4F46E5, #C83E37, #D97706);
+  font-size: 14.5px;
+  padding: 9px 20px;
+}
+.fx-combo-pill span {
+  opacity: 0.92;
+  font-weight: 600;
+}
+
+/* Banner chúc mừng thăng cấp bậc */
+@keyframes fxRankUpIn {
+  0% { opacity: 0; transform: translate(-50%, -24px) scale(0.84); }
+  100% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
+.fx-rankup-banner {
+  position: fixed;
+  top: 76px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 440;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 13px 22px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #1E3359 0%, #2B4677 55%, #4F46E5 100%);
+  color: #FFFFFF;
+  border: 1.5px solid rgba(253, 224, 71, 0.65);
+  box-shadow: 0 18px 40px rgba(30, 51, 89, 0.35);
+  cursor: pointer;
+  animation: fxRankUpIn 0.38s cubic-bezier(0.22, 1.2, 0.36, 1) forwards;
+  max-width: calc(100vw - 28px);
+}
+.fx-rankup-crest {
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  background: linear-gradient(135deg, #FDE047, #F59E0B);
+  color: #78350F;
+  font-family: var(--font-zh);
+  font-size: 24px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.4);
+}
+.fx-rankup-kicker {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.9px;
+  color: #FDE047;
+}
+.fx-rankup-title {
+  font-size: 16px;
+  font-weight: 800;
+  margin-top: 2px;
+}
+
+/* Chế độ nút bật hiệu ứng đang hoạt động trên Topbar */
+.icon-btn.fx-active {
+  color: var(--navy);
+  background: var(--navy-soft);
+  border-color: color-mix(in srgb, var(--navy) 32%, var(--border));
+}
+
+/* Tôn trọng người dùng tắt hiệu ứng hoặc giảm chuyển động */
+html.fx-off .fx-view-enter,
+html.fx-off .fx-stagger-item,
+html.fx-off .fx-pop,
+html.fx-off .fx-shake,
+html.fx-off .fx-glow-jade,
+html.fx-off .fx-speaking,
+html.fx-off .progress-fill,
+html.fx-off .stat-pill.streak .stat-ico,
+html.fx-off .feedback-box {
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fx-view-enter, .fx-stagger-item, .fx-pop, .fx-shake, .fx-glow-jade, .fx-speaking, .progress-fill, .stat-pill.streak .stat-ico, .feedback-box {
+    animation: none !important;
+  }
+}
+
 /* MOBILE SIDEBAR BACKDROP */
 .sidebar-backdrop {
   display: none;
@@ -2425,13 +2681,13 @@ button, input, select, textarea {
 @media (max-width: 640px) {
   html, body { overflow-x: hidden; }
   .view-container { padding: 14px 12px 92px; }
-  .topbar { padding: 8px 10px; gap: 6px; flex-wrap: nowrap; }
-  .topbar-left, .topbar-right, .topbar-stats { gap: 5px; }
-  .stat-pill { padding: 5px 8px; font-size: 12px; gap: 4px; }
+  .topbar { padding: 8px 8px; gap: 4px; flex-wrap: nowrap; }
+  .topbar-left, .topbar-right, .topbar-stats { gap: 4px; }
+  .stat-pill { padding: 4px 7px; font-size: 11.5px; gap: 3px; }
   .mini-bar { display: none; }
-  .pill-toggle { padding: 5px 8px; }
-  .icon-btn { width: 32px; height: 32px; font-size: 14px; }
-  #openSettingsBtn { padding: 6px 9px; font-size: 12px; white-space: nowrap; }
+  .pill-toggle { padding: 5px 7px; }
+  .icon-btn { width: 30px; height: 30px; font-size: 13.5px; }
+  #openSettingsBtn { padding: 5px 8px; font-size: 11.5px; gap: 5px; white-space: nowrap; }
   .hide-sm { display: none; }
   .grid-2, .grid-3, .options-grid { grid-template-columns: 1fr; }
   .srs-rating-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }

@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=Nunito:wght@600;700;800&family=Wix+Madefor+Text:ital,wght@0,400..800;1,400..800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-screen-webfont@1.1.0/style.css" />
-  <link rel="stylesheet" href="styles.css?v=2026.12.31.0106" />
+  <link rel="stylesheet" href="styles.css?v=2026.12.31.1325" />
 </head>
 <body>
   <div class="app-shell">
@@ -120,7 +120,7 @@
 
         <button type="button" class="version-pill" id="sidebarCheckUpdateBtn" title="Bấm để kiểm tra phiên bản mới ngay">
           <span data-ico="refresh"></span>
-          <span id="versionStatusText">v2026.12.31.0106 · Tự động cập nhật</span>
+          <span id="versionStatusText">v2026.12.31.1325 · Tự động cập nhật</span>
         </button>
       </div>
     </aside>
@@ -149,6 +149,7 @@
             <span class="tone-dots"><i class="t1"></i><i class="t2"></i><i class="t3"></i><i class="t4"></i></span>
             <span class="hide-sm">Màu thanh</span>
           </button>
+          <button class="icon-btn fx-active" id="toggleFxBtn" title="Bật/tắt hiệu ứng chuyển động & pháo giấy" data-ico="sparkles"></button>
           <button class="icon-btn" id="toggleSoundBtn" title="Bật/tắt âm thanh hiệu ứng" data-ico="volume"></button>
           <button class="icon-btn" id="toggleThemeBtn" title="Chuyển chế độ Sáng / Tối" data-ico="moon"></button>
           <button class="btn btn-outline btn-sm" id="openSettingsBtn" title="Cài đặt AI & Học tập">
@@ -223,14 +224,19 @@
         <div class="settings-section">
           <h3 class="title-with-ico"><span data-ico="refresh"></span> Phiên bản & Tự động cập nhật</h3>
           <p class="muted-text" id="settingsVersionLabel" style="margin-bottom:10px;">
-            Phiên bản hiện tại: v2026.12.31.0106
+            Phiên bản hiện tại: v2026.12.31.1325
           </p>
-          <label class="checkbox-row" for="autoUpdateCheckbox" style="display:flex; align-items:center; gap:9px; font-size:13.5px; font-weight:600; cursor:pointer; margin-bottom:12px;">
+          <label class="checkbox-row" for="autoUpdateCheckbox" style="display:flex; align-items:center; gap:9px; font-size:13.5px; font-weight:600; cursor:pointer; margin-bottom:10px;">
             <input type="checkbox" id="autoUpdateCheckbox" checked style="width:16px; height:16px; accent-color:var(--navy);" />
             <span>Tự động nạp bản mới trên web & điện thoại khi có cập nhật (giữ nguyên toàn bộ tiến độ học)</span>
           </label>
+          <label class="checkbox-row" for="animationsCheckbox" style="display:flex; align-items:center; gap:9px; font-size:13.5px; font-weight:600; cursor:pointer; margin-bottom:12px;">
+            <input type="checkbox" id="animationsCheckbox" checked style="width:16px; height:16px; accent-color:var(--navy);" />
+            <span>Bật hiệu ứng chuyển động, bay điểm +XP, chuỗi Combo & pháo giấy chúc mừng</span>
+          </label>
           <div class="btn-row">
             <button class="btn btn-outline btn-sm" id="checkUpdateNowBtn" type="button"><span data-ico="refresh"></span> Kiểm tra cập nhật ngay</button>
+            <button class="btn btn-soft btn-sm" id="demoFxBtn" type="button"><span data-ico="sparkles"></span> Xem thử hiệu ứng</button>
           </div>
         </div>
 
@@ -272,27 +278,28 @@
 
   <div class="toast-stack" id="toastStack"></div>
 
-  <script>window.HANYU_APP_VERSION = "2026.12.31.0106";</script>
+  <script>window.HANYU_APP_VERSION = "2026.12.31.1325";</script>
   <script src="https://cdn.jsdelivr.net/npm/hanzi-writer@3/dist/hanzi-writer.min.js"></script>
-  <script src="js/icons.js?v=2026.12.31.0106"></script>
-  <script src="js/data-curriculum.js?v=2026.12.31.0106"></script>
-  <script src="js/data-syllabus.js?v=2026.12.31.0106"></script>
-  <script src="js/data-hanzii.js?v=2026.12.31.0106"></script>
-  <script src="js/data-extras.js?v=2026.12.31.0106"></script>
-  <script src="js/data-vocab-extra.js?v=2026.12.31.0106"></script>
-  <script src="js/vocab-illustrations.js?v=2026.12.31.0106"></script>
-  <script src="js/storage.js?v=2026.12.31.0106"></script>
-  <script src="js/auto-update.js?v=2026.12.31.0106"></script>
-  <script src="js/speech.js?v=2026.12.31.0106"></script>
-  <script src="js/gemini.js?v=2026.12.31.0106"></script>
-  <script src="js/hanzi-canvas.js?v=2026.12.31.0106"></script>
-  <script src="js/views-practice.js?v=2026.12.31.0106"></script>
-  <script src="js/views-study.js?v=2026.12.31.0106"></script>
-  <script src="js/views-decks-ai.js?v=2026.12.31.0106"></script>
-  <script src="js/views-syllabus.js?v=2026.12.31.0106"></script>
-  <script src="js/views-dictionary.js?v=2026.12.31.0106"></script>
-  <script src="js/views-vocab.js?v=2026.12.31.0106"></script>
-  <script src="js/views-extras.js?v=2026.12.31.0106"></script>
-  <script src="js/app.js?v=2026.12.31.0106"></script>
+  <script src="js/icons.js?v=2026.12.31.1325"></script>
+  <script src="js/data-curriculum.js?v=2026.12.31.1325"></script>
+  <script src="js/data-syllabus.js?v=2026.12.31.1325"></script>
+  <script src="js/data-hanzii.js?v=2026.12.31.1325"></script>
+  <script src="js/data-extras.js?v=2026.12.31.1325"></script>
+  <script src="js/data-vocab-extra.js?v=2026.12.31.1325"></script>
+  <script src="js/vocab-illustrations.js?v=2026.12.31.1325"></script>
+  <script src="js/storage.js?v=2026.12.31.1325"></script>
+  <script src="js/fx.js?v=2026.12.31.1325"></script>
+  <script src="js/auto-update.js?v=2026.12.31.1325"></script>
+  <script src="js/speech.js?v=2026.12.31.1325"></script>
+  <script src="js/gemini.js?v=2026.12.31.1325"></script>
+  <script src="js/hanzi-canvas.js?v=2026.12.31.1325"></script>
+  <script src="js/views-practice.js?v=2026.12.31.1325"></script>
+  <script src="js/views-study.js?v=2026.12.31.1325"></script>
+  <script src="js/views-decks-ai.js?v=2026.12.31.1325"></script>
+  <script src="js/views-syllabus.js?v=2026.12.31.1325"></script>
+  <script src="js/views-dictionary.js?v=2026.12.31.1325"></script>
+  <script src="js/views-vocab.js?v=2026.12.31.1325"></script>
+  <script src="js/views-extras.js?v=2026.12.31.1325"></script>
+  <script src="js/app.js?v=2026.12.31.1325"></script>
 </body>
 </html>

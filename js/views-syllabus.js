@@ -414,6 +414,10 @@ window.HANYU_SYLLABUS_VIEW = (function () {
     const handleComplete = () => {
       const nowDone = window.HANYU_STORE.toggleLessonCompleted(lesson.id);
       window.HANYU_SPEECH.playSfx(nowDone ? "complete" : "click");
+      if (nowDone && window.HANYU_FX) {
+        window.HANYU_FX.confetti("mega");
+        window.HANYU_FX.floatXp(30);
+      }
       window.HANYU_UI.toast(
         nowDone ? `Chúc mừng! Bạn đã hoàn thành ${lesson.title} (+30 XP)` : `Đã bỏ đánh dấu hoàn thành ${lesson.title}`,
         nowDone ? "ok" : "info"

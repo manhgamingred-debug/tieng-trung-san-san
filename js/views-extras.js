@@ -265,8 +265,14 @@ window.HANYU_EXTRAS_VIEW = (function () {
             window.HANYU_SPEECH.playSfx(scored.score >= 85 ? "complete" : "correct");
             window.HANYU_STORE.recordAnswer({ isCorrect: true, xpGain: scored.score >= 85 ? 15 : 8 });
             window.HANYU_UI.refreshHeader();
+            if (window.HANYU_FX) {
+              if (scored.score >= 85) window.HANYU_FX.confetti("normal");
+              else window.HANYU_FX.burst(container.querySelector(".question-card"), 18);
+              window.HANYU_FX.floatXp(scored.score >= 85 ? 15 : 8);
+            }
           } else {
             window.HANYU_SPEECH.playSfx("wrong");
+            if (window.HANYU_FX) window.HANYU_FX.shake(container.querySelector(".question-card"));
           }
           renderSpeaking(container);
         };
