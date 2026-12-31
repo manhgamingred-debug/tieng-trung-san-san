@@ -1,6 +1,6 @@
 {
-    "version":  "2026.12.31.1325",
-    "buildTime":  "2026-12-31T13:25:54+07:00",
+    "version":  "2026.12.31.1334",
+    "buildTime":  "2026-12-31T13:34:42+07:00",
     "vocabCount":  241,
-    "notes":  "Bổ sung hệ thống hiệu ứng tương tác (pháo giấy 60fps, bay điểm +XP, chuỗi Combo, thăng cấp, rung lỗi sai \u0026 chuyển cảnh mượt)"
+    "notes":  "Sửa triệt để lỗi lệch tâm icon nút (×, ≡, loa) \u0026 chống chồng lấn thanh công cụ trên mọi màn hình điện thoại/tablet"
 }

@@ -99,6 +99,7 @@ html, body {
   line-height: 1.58;
   letter-spacing: -0.005em;
   text-rendering: optimizeLegibility;
+  -webkit-text-size-adjust: 100%;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -108,6 +109,20 @@ html, body {
   display: inline-block;
   vertical-align: -0.18em;
   flex-shrink: 0;
+}
+
+.icon-btn .ui-icon,
+.vocab-media-audio .ui-icon,
+.stat-ico .ui-icon,
+.nav-icon .ui-icon,
+.mbn-item .ui-icon,
+.btn .ui-icon,
+.update-banner-ico .ui-icon,
+.title-with-ico .ui-icon,
+.fx-combo-pill .ui-icon,
+.version-pill .ui-icon {
+  display: block;
+  vertical-align: middle;
 }
 
 .title-with-ico {
@@ -126,8 +141,10 @@ html, body {
   width: 22px;
   height: 22px;
   border-radius: 7px;
-  display: inline-grid;
-  place-items: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
   font-size: 12px;
   font-weight: 800;
   color: #fff;
@@ -156,6 +173,9 @@ html, body {
 .stat-ico {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  line-height: 0;
+  flex-shrink: 0;
 }
 .stat-pill.streak .stat-ico { color: var(--accent); }
 .stat-pill.goal .stat-ico { color: var(--jade); }
@@ -187,6 +207,12 @@ html, body {
 button, input, select, textarea {
   font-family: inherit;
   color: inherit;
+}
+
+button {
+  -webkit-appearance: none;
+  appearance: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
 /* Tone color utility classes */
@@ -293,7 +319,7 @@ button, input, select, textarea {
   border-color: color-mix(in srgb, var(--navy) 20%, transparent);
 }
 
-.nav-icon { width: 22px; height: 22px; display: inline-grid; place-items: center; flex-shrink: 0; }
+.nav-icon { width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; line-height: 0; flex-shrink: 0; }
 .nav-label { flex: 1; }
 
 .nav-badge {
@@ -580,6 +606,8 @@ button, input, select, textarea {
   display: flex;
   align-items: center;
   gap: 10px;
+  min-width: 0;
+  flex-wrap: nowrap;
 }
 
 .icon-btn.mobile-menu-btn { display: none; }
@@ -589,17 +617,23 @@ button, input, select, textarea {
   display: flex;
   align-items: center;
   gap: 10px;
+  min-width: 0;
+  flex-wrap: nowrap;
 }
 
 .stat-pill {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 12px;
+  height: 36px;
+  padding: 0 12px;
   border-radius: 99px;
   background: var(--surface);
   border: 1px solid var(--border);
   font-size: 13px;
+  line-height: 1;
+  white-space: nowrap;
+  flex-shrink: 0;
   box-shadow: var(--shadow-sm);
 }
 
@@ -623,13 +657,19 @@ button, input, select, textarea {
 .pill-toggle {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 7px;
-  padding: 6px 12px;
+  height: 36px;
+  padding: 0 12px;
+  margin: 0;
   border-radius: 99px;
   border: 1px solid var(--border);
   background: var(--surface);
   font-size: 12.5px;
+  line-height: 1;
   font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
   cursor: pointer;
   color: var(--text-muted);
   transition: all 0.16s ease;
@@ -657,6 +697,14 @@ button, input, select, textarea {
   display: inline-block;
 }
 .ai-dot.connected { background: var(--jade); box-shadow: 0 0 0 3px var(--jade-soft); }
+
+#openSettingsBtn {
+  height: 36px;
+  padding: 0 12px;
+  line-height: 1;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
 
 .view-container {
   padding: 24px 28px 56px;
@@ -773,11 +821,16 @@ button, input, select, textarea {
 .icon-btn {
   width: 36px;
   height: 36px;
+  padding: 0;
+  margin: 0;
+  line-height: 0;
   border-radius: 10px;
   border: 1px solid var(--border);
   background: var(--surface);
-  display: inline-grid;
-  place-items: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
   cursor: pointer;
   font-size: 15px;
   transition: all 0.15s ease;
@@ -1480,6 +1533,12 @@ button, input, select, textarea {
 .char-pick-btn {
   position: relative;
   height: 56px;
+  padding: 0;
+  margin: 0;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   border-radius: 12px;
   border: 1px solid var(--border);
   background: var(--bg);
@@ -1762,20 +1821,26 @@ button, input, select, textarea {
   color: #fff;
   font-size: 13px;
   font-weight: 800;
-  display: inline-grid;
-  place-items: center;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 .rad-cell {
   width: 34px;
   height: 34px;
+  padding: 0;
+  margin: 0;
+  line-height: 1;
   border-radius: 8px;
   border: 1px solid var(--border);
   background: var(--bg);
   font-family: var(--font-zh);
   font-size: 18px;
   cursor: pointer;
-  display: inline-grid;
-  place-items: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   transition: all 0.13s ease;
 }
 .rad-cell:hover, .rad-cell.active {
@@ -2139,12 +2204,16 @@ button, input, select, textarea {
   z-index: 2;
   width: 30px;
   height: 30px;
+  padding: 0;
+  margin: 0;
+  line-height: 0;
   border-radius: 50%;
   border: 1px solid var(--border);
   background: rgba(255, 255, 255, 0.92);
   color: var(--navy);
-  display: inline-grid;
-  place-items: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
   box-shadow: var(--shadow-sm);
 }
@@ -2307,8 +2376,10 @@ button, input, select, textarea {
 }
 .update-banner-ico {
   color: var(--navy);
-  display: inline-grid;
-  place-items: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
   flex-shrink: 0;
 }
 .update-banner-actions {
@@ -2456,8 +2527,9 @@ button, input, select, textarea {
   50% { transform: scale(1.14); }
 }
 .stat-pill.streak.has-streak .stat-ico {
-  display: inline-grid;
-  place-items: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   animation: fxFlamePulse 2.2s ease-in-out infinite;
 }
 
@@ -2633,14 +2705,17 @@ html.fx-off .feedback-box {
     box-shadow: var(--shadow-lg);
   }
   .sidebar.open { transform: translateX(0); visibility: visible; }
-  .icon-btn.mobile-menu-btn { display: inline-grid; }
-  .icon-btn.mobile-close-btn { display: inline-grid; }
+  .icon-btn.mobile-menu-btn { display: inline-flex; }
+  .icon-btn.mobile-close-btn { display: inline-flex; }
   .writing-layout { grid-template-columns: 1fr; }
   .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 768px) {
+  .topbar { padding: 10px 14px; gap: 8px; }
+  .topbar-left, .topbar-right, .topbar-stats { gap: 6px; }
+  .hide-sm { display: none; }
   .mobile-bottom-nav {
     position: fixed;
     left: 0;
@@ -2668,8 +2743,8 @@ html.fx-off .feedback-box {
     color: var(--text-muted);
     font-weight: 700;
   }
-  .mbn-item span { display: inline-grid; place-items: center; height: 22px; }
-  .mbn-item small { font-size: 11px; margin-top: 2px; }
+  .mbn-item span { display: inline-flex; align-items: center; justify-content: center; height: 22px; line-height: 0; }
+  .mbn-item small { font-size: 11px; margin-top: 2px; line-height: 1.1; }
   .mbn-item.active {
     color: var(--navy);
     background: var(--navy-soft);
@@ -2683,11 +2758,12 @@ html.fx-off .feedback-box {
   .view-container { padding: 14px 12px 92px; }
   .topbar { padding: 8px 8px; gap: 4px; flex-wrap: nowrap; }
   .topbar-left, .topbar-right, .topbar-stats { gap: 4px; }
-  .stat-pill { padding: 4px 7px; font-size: 11.5px; gap: 3px; }
+  .stat-pill { height: 30px; padding: 0 7px; font-size: 11.5px; gap: 3px; }
   .mini-bar { display: none; }
-  .pill-toggle { padding: 5px 7px; }
-  .icon-btn { width: 30px; height: 30px; font-size: 13.5px; }
-  #openSettingsBtn { padding: 5px 8px; font-size: 11.5px; gap: 5px; white-space: nowrap; }
+  .pill-toggle { height: 30px; padding: 0 7px; }
+  .icon-btn { width: 30px; height: 30px; padding: 0; font-size: 13.5px; }
+  .icon-btn .ui-icon { width: 15px; height: 15px; }
+  #openSettingsBtn { height: 30px; padding: 0 8px; font-size: 11.5px; gap: 5px; white-space: nowrap; }
   .hide-sm { display: none; }
   .grid-2, .grid-3, .options-grid { grid-template-columns: 1fr; }
   .srs-rating-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
