@@ -124,6 +124,12 @@ window.HANYU_SPEECH = (function () {
         playTone(783.99, 0.2, 0.14, "triangle", 0.1);
         playTone(1046.5, 0.31, 0.16, "sine", 0.11);
         playTone(1318.5, 0.44, 0.36, "sine", 0.11);
+      } else if (kind === "ignite") {
+        // Âm thanh nhóm lửa ấm áp + hợp âm bùng sáng
+        playTone(329.63, 0, 0.13, "triangle", 0.08);
+        playTone(440.0, 0.07, 0.14, "triangle", 0.09);
+        playTone(587.33, 0.14, 0.18, "sine", 0.09);
+        playTone(880.0, 0.22, 0.3, "sine", 0.1);
       } else if (kind === "click") {
         playTone(520, 0, 0.05, "sine", 0.03);
       }

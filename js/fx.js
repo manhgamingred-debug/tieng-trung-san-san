@@ -6,6 +6,14 @@
 
 window.HANYU_FX = (function () {
   const PALETTE = ["#C83E37", "#2B4677", "#1E8E5A", "#D97706", "#4F46E5", "#F59E0B", "#EC4899", "#0EA5E9"];
+  const FIRE_PALETTE = ["#FF4500", "#FF6B1A", "#F97316", "#F59E0B", "#FDE047", "#FFF7ED"];
+  const DAILY_QUOTES = [
+    { zh: "每天进步一点点！", py: "Měitiān jìnbù yìdiǎndiǎn!", vi: "Mỗi ngày tiến bộ một chút!" },
+    { zh: "坚持就是胜利！", py: "Jiānchí jiùshì shènglì!", vi: "Kiên trì chính là chiến thắng!" },
+    { zh: "千里之行，始于足下。", py: "Qiānlǐ zhī xíng, shǐ yú zúxià.", vi: "Hành trình vạn dặm bắt đầu từ bước chân đầu tiên." },
+    { zh: "学而时习之，不亦说乎！", py: "Xué ér shí xí zhī, bú yì yuè hū!", vi: "Học mà thường xuyên ôn luyện, chẳng vui sao!" },
+    { zh: "加油，今天也要保持火花！", py: "Jiāyóu, jīntiān yě yào bǎochí huǒhuā!", vi: "Cố lên, hôm nay hãy tiếp tục giữ ngọn lửa nhé!" }
+  ];
   let canvas = null;
   let ctx = null;
   let particles = [];
@@ -77,7 +85,11 @@ window.HANYU_FX = (function () {
     for (let i = particles.length - 1; i >= 0; i--) {
       const p = particles[i];
       p.life += 1;
-      p.x += p.vx;
+      if (p.sway) {
+        p.x += p.vx + Math.sin(p.life * 0.14 + p.phase) * p.sway;
+      } else {
+        p.x += p.vx;
+      }
       p.y += p.vy;
       p.vy += p.g;
       p.vx *= p.drag;
@@ -86,7 +98,7 @@ window.HANYU_FX = (function () {
       p.tilt += p.vtilt;
 
       const alpha = Math.max(0, 1 - p.life / p.maxLife);
-      if (alpha <= 0.01 || p.y > h + 40) {
+      if (alpha <= 0.01 || p.y > h + 40 || p.y < -60) {
         particles.splice(i, 1);
         continue;
       }
@@ -97,7 +109,18 @@ window.HANYU_FX = (function () {
       ctx.translate(p.x, p.y);
       ctx.rotate(p.rot);
 
-      if (p.shape === "ribbon") {
+      if (p.shape === "ember") {
+        // Tia lửa phát sáng bay lên ấm áp
+        const r = Math.max(1.4, p.size * (0.45 + 0.55 * alpha));
+        ctx.globalAlpha = alpha * 0.35;
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 2.3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = alpha;
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (p.shape === "ribbon") {
         const scaleY = Math.cos(p.tilt);
         ctx.scale(1, Math.max(0.25, Math.abs(scaleY)));
         ctx.fillRect(-p.size / 2, -p.size * 0.32, p.size, p.size * 0.64);
@@ -316,6 +339,172 @@ window.HANYU_FX = (function () {
     }
   }
 
+  function fireEmbers(anchorEl, count = 42) {
+    if (!isEnabled()) return;
+    ensureCanvas();
+    const pt = getPoint(anchorEl);
+    for (let i = 0; i < count; i++) {
+      const spreadX = (Math.random() - 0.5) * 86;
+      particles.push({
+        x: pt.x + spreadX,
+        y: pt.y + (Math.random() - 0.3) * 24,
+        vx: (Math.random() - 0.5) * 1.4,
+        vy: -(2.1 + Math.random() * 4.4),
+        g: -0.025, // lực đẩy nhiệt hướng lên
+        drag: 0.985,
+        sway: 0.45 + Math.random() * 0.8,
+        phase: Math.random() * Math.PI * 2,
+        size: 2.6 + Math.random() * 3.8,
+        color: FIRE_PALETTE[Math.floor(Math.random() * FIRE_PALETTE.length)],
+        shape: i % 5 === 0 ? "star" : "ember",
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 0.14,
+        tilt: 0,
+        vtilt: 0,
+        life: 0,
+        maxLife: 46 + Math.floor(Math.random() * 36)
+      });
+    }
+    kickLoop();
+  }
+
+  function renderMiniFlameSvg(size = 16) {
+    return `<svg class="ui-icon flame-mini-svg" width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true">
+      <path class="fl-outer" d="M12.3 2.2c.4 3.4 5.5 5.6 5.5 11.1A6.3 6.3 0 1 1 5.2 13c0-2.6 1.5-4.7 2.9-6.3.1 1.7 1.1 2.7 1.9 2.3.5-2.7 1.4-5.1 2.3-6.8Z" fill="#EA580C"/>
+      <path class="fl-mid" d="M12 7.5c.8 2.2 3.6 3.7 3.6 7a3.8 3.8 0 0 1-7.6 0c0-1.6.9-2.8 1.8-3.8.2 1 .8 1.4 1.3 1.2.2-1.5.5-3 .9-4.4Z" fill="#F59E0B"/>
+      <path class="fl-core" d="M12 12.6c.7 1 1.8 1.8 1.8 3.2a1.9 1.9 0 0 1-3.8 0c0-1.2.9-2.2 2-3.2Z" fill="#FEF08A"/>
+    </svg>`;
+  }
+
+  function renderHeroFlameSvg(streak = 1) {
+    const isLegend = streak >= 14;
+    const isHot = streak >= 7;
+    const outer = isLegend ? "#7C3AED" : isHot ? "#DC2626" : "#EA580C";
+    const mid = isLegend ? "#EC4899" : isHot ? "#F97316" : "#F59E0B";
+    const core = isLegend ? "#FEF08A" : "#FEF9C3";
+    return `
+      <div class="flame-hero-stage ${isLegend ? "tier-legend" : isHot ? "tier-hot" : ""}">
+        <div class="flame-aura"></div>
+        <span class="flame-spark s1"></span>
+        <span class="flame-spark s2"></span>
+        <span class="flame-spark s3"></span>
+        <span class="flame-spark s4"></span>
+        <span class="flame-spark s5"></span>
+        <span class="flame-spark s6"></span>
+        <svg class="flame-hero-svg" width="96" height="108" viewBox="0 0 96 108" aria-hidden="true">
+          <ellipse cx="48" cy="98" rx="28" ry="6" fill="rgba(234, 88, 12, 0.24)"/>
+          <path class="fl-outer" d="M49 8 C54 25 78 36 78 61 C78 80 65 94 48 94 C31 94 18 80 18 61 C18 46 27 35 34 26 C34 36 39 40 42 36 C44 25 46 16 49 8 Z" fill="${outer}"/>
+          <path class="fl-mid" d="M49 30 C54 43 68 51 68 67 C68 80 59 90 48 90 C37 90 28 80 28 67 C28 57 34 49 39 43 C39 50 43 53 45 50 C46 43 47 36 49 30 Z" fill="${mid}"/>
+          <path class="fl-core" d="M48 54 C53 62 58 68 58 76 C58 83 54 88 48 88 C42 88 38 83 38 76 C38 68 43 62 48 54 Z" fill="${core}"/>
+        </svg>
+      </div>`;
+  }
+
+  function closeDailyFlameModal() {
+    const el = document.getElementById("dailyFlameModal");
+    if (el) el.remove();
+  }
+
+  function showDailyFlameModal(info) {
+    closeDailyFlameModal();
+    const streak = Math.max(1, Number(info && info.streak) || 1);
+    const bonusXp = Number(info && info.bonusXp) || 0;
+    const isNewDay = !!(info && info.isNewDay);
+    const studied = new Set((info && info.studyDates) || []);
+    const now = new Date();
+    const todayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    studied.add(todayKey);
+
+    const dayOfWeek = now.getDay();
+    const mondayOffset = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+    const labels = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
+    const weekHtml = labels
+      .map((lbl, i) => {
+        const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + mondayOffset + i);
+        const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+        const done = studied.has(key);
+        const isToday = key === todayKey;
+        return `<div class="week-day-pill ${done ? "done" : ""} ${isToday ? "today" : ""}">
+          <span>${lbl}</span>
+          <span class="week-day-dot">${done ? renderMiniFlameSvg(14) : ""}</span>
+        </div>`;
+      })
+      .join("");
+
+    const tierLabel =
+      streak >= 14 ? "Ngọn lửa truyền thuyết" :
+      streak >= 7 ? "Lửa bền bỉ · Tuần lễ vàng" :
+      streak >= 3 ? "Ngọn lửa rực cháy" :
+      "Thắp lửa ngày mới";
+
+    const quote = DAILY_QUOTES[(now.getDate() + streak) % DAILY_QUOTES.length];
+    const closeIco = window.HANYU_ICONS ? window.HANYU_ICONS.icon("x", 16) : "×";
+
+    const backdrop = document.createElement("div");
+    backdrop.id = "dailyFlameModal";
+    backdrop.className = "modal-backdrop open daily-flame-backdrop";
+    backdrop.setAttribute("role", "dialog");
+    backdrop.setAttribute("aria-modal", "true");
+    backdrop.innerHTML = `
+      <div class="modal-card modal-sm daily-flame-card">
+        <button type="button" class="icon-btn daily-flame-close" id="btnCloseDailyFlame" aria-label="Đóng">${closeIco}</button>
+        <div class="daily-flame-body">
+          <span class="daily-flame-tier">${tierLabel}</span>
+          ${renderHeroFlameSvg(streak)}
+          <div class="daily-flame-count-row">
+            <span class="daily-flame-num">${streak}</span>
+            <span class="daily-flame-unit">ngày liên tiếp</span>
+          </div>
+          <div class="daily-flame-sub">
+            ${
+              isNewDay
+                ? `Điểm danh hôm nay thành công! <span class="badge badge-amber" style="margin-left:4px;">+${bonusXp} XP</span>`
+                : `Ngọn lửa học tiếng Trung hôm nay đang cháy rực!`
+            }
+          </div>
+
+          <div class="week-streak-row" style="width:100%; margin:14px 0 12px;">
+            ${weekHtml}
+          </div>
+
+          <div class="daily-flame-quote">
+            <div lang="zh-Hans" style="font-family:var(--font-zh-sans); font-weight:700; font-size:15px;">${quote.zh}</div>
+            <div class="pinyin-text" style="font-size:12.5px; color:var(--accent);">${quote.py}</div>
+            <div class="muted-text" style="font-size:12.5px;">${quote.vi}</div>
+          </div>
+
+          <div class="btn-row" style="justify-content:center; margin-top:16px; width:100%;">
+            <button type="button" class="btn btn-fire btn-lg" id="btnDailyFlameGo" style="flex:1;">Bắt đầu học ngay!</button>
+            <button type="button" class="btn btn-outline" id="btnDailyFlameSurge" title="Thổi bùng thêm tia lửa">${renderMiniFlameSvg(16)} Thổi lửa</button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    document.body.appendChild(backdrop);
+
+    const flameStage = backdrop.querySelector(".flame-hero-stage");
+    if (window.HANYU_SPEECH) window.HANYU_SPEECH.playSfx("ignite");
+    setTimeout(() => {
+      fireEmbers(flameStage, 48);
+      if (isNewDay && bonusXp > 0) floatXp(bonusXp, flameStage, `+${bonusXp} XP Điểm danh!`);
+    }, 120);
+
+    backdrop.querySelector("#btnCloseDailyFlame").addEventListener("click", closeDailyFlameModal);
+    backdrop.addEventListener("click", (e) => {
+      if (e.target === backdrop) closeDailyFlameModal();
+    });
+    backdrop.querySelector("#btnDailyFlameSurge").addEventListener("click", () => {
+      if (window.HANYU_SPEECH) window.HANYU_SPEECH.playSfx("ignite");
+      fireEmbers(flameStage, 56);
+      pop(flameStage);
+    });
+    backdrop.querySelector("#btnDailyFlameGo").addEventListener("click", () => {
+      fireEmbers(flameStage, 30);
+      closeDailyFlameModal();
+    });
+  }
+
   function demo(anchorEl) {
     if (!isEnabled()) {
       if (window.HANYU_UI) window.HANYU_UI.toast("Bạn đang tắt chế độ hiệu ứng. Hãy bật lại để xem thử!", "info");
@@ -323,6 +512,7 @@ window.HANYU_FX = (function () {
     }
     if (window.HANYU_SPEECH) window.HANYU_SPEECH.playSfx("levelup");
     confetti("mega");
+    fireEmbers(anchorEl, 36);
     floatXp(20, anchorEl, "+20 XP · 太棒了!");
     showCombo(5);
   }
@@ -332,6 +522,11 @@ window.HANYU_FX = (function () {
     applySetting,
     burst,
     confetti,
+    fireEmbers,
+    renderMiniFlameSvg,
+    renderHeroFlameSvg,
+    showDailyFlameModal,
+    closeDailyFlameModal,
     floatXp,
     showCombo,
     celebrateRankUp,

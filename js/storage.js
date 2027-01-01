@@ -33,6 +33,7 @@ window.HANYU_STORE = (function () {
         xp: 0,
         streak: 0,
         lastStudyDate: null,
+        lastCheckInDate: null,
         todayDate: todayStr(),
         todayCount: 0,
         totalAnswered: 0,
@@ -176,6 +177,58 @@ window.HANYU_STORE = (function () {
 
     normalizeDailyState();
     return state;
+  }
+
+  function hasCheckedInToday() {
+    return state.stats.lastCheckInDate === todayStr();
+  }
+
+  function checkInDaily() {
+    const today = todayStr();
+    if (state.stats.lastCheckInDate === today) {
+      return {
+        isNewDay: false,
+        streak: Math.max(1, state.stats.streak || 1),
+        bonusXp: 0,
+        studyDates: state.stats.studyDates || [today]
+      };
+    }
+
+    const prevRank = getRank().current;
+    const prevDate = state.stats.lastStudyDate || state.stats.lastCheckInDate;
+    if (prevDate === today) {
+      state.stats.streak = Math.max(1, state.stats.streak || 1);
+    } else if (prevDate) {
+      const last = new Date(prevDate + "T00:00:00");
+      const now = new Date(today + "T00:00:00");
+      const diffDays = Math.round((now - last) / 86400000);
+      state.stats.streak = diffDays === 1 ? (state.stats.streak || 0) + 1 : 1;
+    } else {
+      state.stats.streak = 1;
+    }
+
+    state.stats.lastCheckInDate = today;
+    state.stats.lastStudyDate = today;
+    if (!Array.isArray(state.stats.studyDates)) state.stats.studyDates = [];
+    if (!state.stats.studyDates.includes(today)) {
+      state.stats.studyDates.push(today);
+      if (state.stats.studyDates.length > 60) state.stats.studyDates = state.stats.studyDates.slice(-60);
+    }
+
+    const bonusXp = state.stats.streak >= 7 ? 25 : state.stats.streak >= 3 ? 15 : 10;
+    state.stats.xp = (state.stats.xp || 0) + bonusXp;
+    save();
+
+    const newRank = getRank().current;
+    return {
+      isNewDay: true,
+      streak: state.stats.streak,
+      bonusXp,
+      prevRank,
+      newRank,
+      leveledUp: !!(newRank && prevRank && newRank.minXp > prevRank.minXp),
+      studyDates: state.stats.studyDates
+    };
   }
 
   function recordAnswer({ isCorrect, xpGain, wordId, mistakeInfo }) {
@@ -371,6 +424,8 @@ window.HANYU_STORE = (function () {
     init,
     getState: () => state,
     save,
+    hasCheckedInToday,
+    checkInDaily,
     recordAnswer,
     rateFlashcard,
     addHistory,

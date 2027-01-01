@@ -1,6 +1,6 @@
 {
-    "version":  "2026.12.31.1334",
-    "buildTime":  "2026-12-31T13:34:42+07:00",
+    "version":  "2027.01.01.1440",
+    "buildTime":  "2027-01-01T14:40:46+07:00",
     "vocabCount":  241,
-    "notes":  "Sửa triệt để lỗi lệch tâm icon nút (×, ≡, loa) \u0026 chống chồng lấn thanh công cụ trên mọi màn hình điện thoại/tablet"
+    "notes":  "Thêm hiệu ứng Điểm danh đăng nhập hàng ngày có ngọn lửa bập bùng, tia lửa bay lên, chuỗi ngày T2-CN bốc lửa \u0026 thưởng +XP"
 }

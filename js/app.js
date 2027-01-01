@@ -67,9 +67,14 @@ window.HANYU_UI = (function () {
 
     const elStreak = document.getElementById("topStreak");
     if (elStreak) {
-      elStreak.textContent = String(stats.streak || 0);
+      const sVal = stats.streak || 0;
+      elStreak.textContent = String(sVal);
       const pill = elStreak.closest(".stat-pill.streak");
-      if (pill) pill.classList.toggle("has-streak", (stats.streak || 0) > 0);
+      if (pill) pill.classList.toggle("has-streak", sVal > 0);
+      const sIco = document.getElementById("topStreakIcon");
+      if (sIco && window.HANYU_FX) {
+        sIco.innerHTML = sVal > 0 ? window.HANYU_FX.renderMiniFlameSvg(16) : I("flame", 16);
+      }
     }
     const elToday = document.getElementById("topToday");
     if (elToday) elToday.textContent = `${stats.todayCount || 0}/${goal}`;
@@ -273,10 +278,15 @@ window.HANYU_UI = (function () {
 
         <!-- Cột phải: Chuỗi ngày học + Sổ lỗi sai + Kết quả gần đây -->
         <div class="dash-col">
-          <div class="card">
-            <div class="card-header" style="margin-bottom:4px;">
-              <h3 class="card-title title-with-ico">${I("flame", 17)} Mỗi ngày một bước</h3>
-              <span class="badge badge-jade">Chuỗi ${stats.streak || 0} ngày</span>
+          <div class="card streak-dash-card">
+            <div class="card-header" style="margin-bottom:4px; flex-wrap:wrap;">
+              <h3 class="card-title title-with-ico">${window.HANYU_FX ? window.HANYU_FX.renderMiniFlameSvg(18) : I("flame", 17)} Điểm danh giữ lửa</h3>
+              <div class="btn-row" style="gap:6px;">
+                <span class="badge badge-fire">Chuỗi ${stats.streak || 0} ngày</span>
+                <button type="button" class="btn btn-fire-soft btn-sm" id="dashDailyFlameBtn" style="padding:4px 9px; font-size:11.5px;">
+                  ${window.HANYU_FX ? window.HANYU_FX.renderMiniFlameSvg(13) : ""} ${window.HANYU_STORE.hasCheckedInToday() ? "Xem lửa" : "Điểm danh +XP"}
+                </button>
+              </div>
             </div>
             <div class="week-streak-row">
               ${(() => {
@@ -293,9 +303,12 @@ window.HANYU_UI = (function () {
                     const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
                     const isDone = studied.has(key);
                     const isToday = key === todayKey;
+                    const dotContent = isDone
+                      ? (window.HANYU_FX ? window.HANYU_FX.renderMiniFlameSvg(15) : "✓")
+                      : "";
                     return `<div class="week-day-pill ${isDone ? "done" : ""} ${isToday ? "today" : ""}">
                       <span>${lbl}</span>
-                      <span class="week-day-dot">${isDone ? "✓" : ""}</span>
+                      <span class="week-day-dot">${dotContent}</span>
                     </div>`;
                   })
                   .join("");
@@ -470,6 +483,11 @@ window.HANYU_UI = (function () {
       revM.addEventListener("click", () =>
         navigate("practice", () => window.HANYU_PRACTICE.startSession("mistakes"))
       );
+    }
+
+    const dailyFlameBtn = container.querySelector("#dashDailyFlameBtn");
+    if (dailyFlameBtn) {
+      dailyFlameBtn.addEventListener("click", () => triggerDailyFlameCheckIn(false));
     }
 
     container.querySelectorAll("[data-dash-speak]").forEach((btn) => {
@@ -690,6 +708,11 @@ window.HANYU_UI = (function () {
       navigate(currentView);
     });
 
+    const topStreakBtn = document.getElementById("topStreakPill");
+    if (topStreakBtn) {
+      topStreakBtn.addEventListener("click", () => triggerDailyFlameCheckIn(false));
+    }
+
     const fxBtnEl = document.getElementById("toggleFxBtn");
     if (fxBtnEl) {
       fxBtnEl.addEventListener("click", () => {
@@ -857,6 +880,7 @@ window.HANYU_UI = (function () {
       if (e.key === "Escape") {
         closeSettings();
         closeWordModal();
+        if (window.HANYU_FX) window.HANYU_FX.closeDailyFlameModal();
         return;
       }
       if (currentView === "practice") {
@@ -867,6 +891,22 @@ window.HANYU_UI = (function () {
     });
   }
 
+  function triggerDailyFlameCheckIn(autoOnly) {
+    if (autoOnly && window.HANYU_STORE.hasCheckedInToday()) return;
+    const res = window.HANYU_STORE.checkInDaily();
+    refreshHeader();
+    if (currentView === "dashboard") {
+      const container = document.getElementById("viewContainer");
+      if (container) renderDashboard(container);
+    }
+    if (window.HANYU_FX) {
+      window.HANYU_FX.showDailyFlameModal(res);
+      if (res.leveledUp && res.newRank) {
+        setTimeout(() => window.HANYU_FX.celebrateRankUp(res.newRank), 1400);
+      }
+    }
+  }
+
   async function boot() {
     await window.HANYU_STORE.init();
     hydrateStaticIcons();
@@ -874,6 +914,9 @@ window.HANYU_UI = (function () {
     refreshHeader();
     navigate("dashboard");
     if (window.HANYU_UPDATER) window.HANYU_UPDATER.start();
+    if (!window.HANYU_STORE.hasCheckedInToday()) {
+      setTimeout(() => triggerDailyFlameCheckIn(true), 420);
+    }
   }
 
   document.addEventListener("DOMContentLoaded", boot);
