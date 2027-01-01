@@ -215,7 +215,8 @@ window.HANYU_STORE = (function () {
       if (state.stats.studyDates.length > 60) state.stats.studyDates = state.stats.studyDates.slice(-60);
     }
 
-    const bonusXp = state.stats.streak >= 7 ? 25 : state.stats.streak >= 3 ? 15 : 10;
+    const s = state.stats.streak || 1;
+    const bonusXp = s >= 60 ? 50 : s >= 30 ? 35 : s >= 14 ? 25 : s >= 7 ? 20 : s >= 3 ? 15 : 10;
     state.stats.xp = (state.stats.xp || 0) + bonusXp;
     save();
 

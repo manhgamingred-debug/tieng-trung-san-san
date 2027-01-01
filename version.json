@@ -1,6 +1,6 @@
 {
-    "version":  "2027.01.01.1440",
-    "buildTime":  "2027-01-01T14:40:46+07:00",
+    "version":  "2027.01.01.1447",
+    "buildTime":  "2027-01-01T14:47:47+07:00",
     "vocabCount":  241,
-    "notes":  "Thêm hiệu ứng Điểm danh đăng nhập hàng ngày có ngọn lửa bập bùng, tia lửa bay lên, chuỗi ngày T2-CN bốc lửa \u0026 thưởng +XP"
+    "notes":  "Nâng cấp 6 cấp tiến hóa ngọn lửa theo độ dài chuỗi ngày (1d -\u003e 3d -\u003e 7d -\u003e 14d Lửa Lam Ngọc -\u003e 30d Lửa Tử Kim -\u003e 60d Phượng Hoàng Bất Diệt)"
 }

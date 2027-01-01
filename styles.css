@@ -2774,13 +2774,17 @@ button.stat-pill.streak:hover {
 }
 .daily-flame-card {
   position: relative;
-  overflow: hidden;
-  padding: 26px 22px 22px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  max-height: 92vh;
+  padding: 22px 20px 20px;
   border-color: rgba(234, 88, 12, 0.35);
-  background: radial-gradient(circle at 50% 16%, rgba(254, 215, 170, 0.42), var(--surface) 58%);
+  background-color: var(--surface);
+  background-image: radial-gradient(circle at 50% 16%, rgba(254, 215, 170, 0.48), transparent 62%);
 }
 [data-theme="dark"] .daily-flame-card {
-  background: radial-gradient(circle at 50% 16%, rgba(234, 88, 12, 0.24), var(--surface) 58%);
+  background-color: var(--surface);
+  background-image: radial-gradient(circle at 50% 16%, rgba(234, 88, 12, 0.28), transparent 62%);
 }
 .daily-flame-close {
   position: absolute;
@@ -2797,15 +2801,18 @@ button.stat-pill.streak:hover {
 .daily-flame-tier {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  max-width: calc(100% - 68px);
   padding: 4px 12px;
   border-radius: 999px;
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 800;
-  letter-spacing: 0.4px;
+  letter-spacing: 0.35px;
   text-transform: uppercase;
   background: rgba(234, 88, 12, 0.12);
   color: #C2410C;
   margin-bottom: 6px;
+  line-height: 1.3;
 }
 [data-theme="dark"] .daily-flame-tier {
   background: rgba(234, 88, 12, 0.24);
@@ -2814,8 +2821,8 @@ button.stat-pill.streak:hover {
 
 .flame-hero-stage {
   position: relative;
-  width: 132px;
-  height: 122px;
+  width: 148px;
+  height: 132px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2823,21 +2830,168 @@ button.stat-pill.streak:hover {
 }
 .flame-aura {
   position: absolute;
-  width: 114px;
-  height: 114px;
+  width: 122px;
+  height: 122px;
   border-radius: 50%;
   background: radial-gradient(circle, rgba(251, 146, 60, 0.45) 0%, rgba(234, 88, 12, 0.16) 52%, transparent 72%);
   animation: flameAuraGlow 1.6s ease-in-out infinite;
   pointer-events: none;
 }
-.flame-hero-stage.tier-legend .flame-aura {
-  background: radial-gradient(circle, rgba(236, 72, 153, 0.42) 0%, rgba(124, 58, 237, 0.2) 55%, transparent 74%);
+.flame-hero-stage.tier-2 .flame-aura {
+  background: radial-gradient(circle, rgba(249, 115, 22, 0.5) 0%, rgba(220, 38, 38, 0.18) 54%, transparent 74%);
 }
+.flame-hero-stage.tier-3 .flame-aura {
+  width: 134px; height: 134px;
+  background: radial-gradient(circle, rgba(253, 224, 71, 0.55) 0%, rgba(245, 158, 11, 0.24) 52%, transparent 74%);
+}
+.flame-hero-stage.tier-4 .flame-aura {
+  width: 138px; height: 138px;
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.55) 0%, rgba(29, 78, 216, 0.22) 55%, transparent 75%);
+}
+.flame-hero-stage.tier-5 .flame-aura {
+  width: 142px; height: 142px;
+  background: radial-gradient(circle, rgba(236, 72, 153, 0.48) 0%, rgba(109, 40, 217, 0.26) 55%, transparent 75%);
+}
+.flame-hero-stage.tier-6 .flame-aura {
+  width: 150px; height: 150px;
+  background: radial-gradient(circle, rgba(253, 224, 71, 0.62) 0%, rgba(244, 63, 94, 0.34) 48%, rgba(124, 58, 237, 0.18) 68%, transparent 78%);
+}
+
+@keyframes flameHaloSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes flameWingBeat {
+  0%, 100% { transform: scale(1, 1); }
+  50% { transform: scale(1.06, 0.96); }
+}
+@keyframes flameWispLeft {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  50% { transform: rotate(-6deg) scale(1.07); }
+}
+@keyframes flameWispRight {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  50% { transform: rotate(6deg) scale(1.07); }
+}
+.flame-halo-ring {
+  position: absolute;
+  width: 124px;
+  height: 124px;
+  border-radius: 50%;
+  border: 2px dashed rgba(245, 158, 11, 0.55);
+  animation: flameHaloSpin 12s linear infinite;
+  pointer-events: none;
+}
+.flame-hero-stage.tier-6 .flame-halo-ring {
+  width: 136px;
+  height: 136px;
+  border: 2px solid transparent;
+  background: conic-gradient(from 0deg, #FDE047, #F97316, #EC4899, #38BDF8, #A855F7, #FDE047) border-box;
+  -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: flameHaloSpin 6s linear infinite;
+}
+
 .flame-hero-svg {
   position: relative;
   z-index: 2;
   filter: drop-shadow(0 8px 18px rgba(234, 88, 12, 0.36));
 }
+.flame-hero-svg.tier-3 { filter: drop-shadow(0 8px 22px rgba(245, 158, 11, 0.52)); }
+.flame-hero-svg.tier-4 { filter: drop-shadow(0 8px 24px rgba(14, 165, 233, 0.58)); }
+.flame-hero-svg.tier-5 { filter: drop-shadow(0 8px 26px rgba(124, 58, 237, 0.58)); }
+.flame-hero-svg.tier-6 { filter: drop-shadow(0 10px 28px rgba(244, 63, 94, 0.62)); }
+
+.flame-hero-svg .fl-rays {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: flameHaloSpin 16s linear infinite;
+}
+.flame-hero-svg .fl-wings {
+  transform-box: fill-box;
+  transform-origin: 50% 72%;
+  animation: flameWingBeat 1.5s ease-in-out infinite;
+}
+.flame-hero-svg .fl-wisp-l {
+  transform-box: fill-box;
+  transform-origin: 90% 90%;
+  animation: flameWispLeft 1.2s ease-in-out infinite;
+}
+.flame-hero-svg .fl-wisp-r {
+  transform-box: fill-box;
+  transform-origin: 10% 90%;
+  animation: flameWispRight 1.2s ease-in-out infinite;
+}
+.flame-hero-svg .fl-crown {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: flameCorePulse 1.1s ease-in-out infinite;
+}
+
+.flame-card-tier-3 { border-color: rgba(245, 158, 11, 0.45); background-color: var(--surface); background-image: radial-gradient(circle at 50% 16%, rgba(254, 240, 138, 0.55), transparent 62%); }
+.flame-card-tier-4 { border-color: rgba(14, 165, 233, 0.45); background-color: var(--surface); background-image: radial-gradient(circle at 50% 16%, rgba(186, 230, 253, 0.65), transparent 62%); }
+.flame-card-tier-5 { border-color: rgba(124, 58, 237, 0.45); background-color: var(--surface); background-image: radial-gradient(circle at 50% 16%, rgba(233, 213, 255, 0.68), transparent 62%); }
+.flame-card-tier-6 { border-color: rgba(244, 63, 94, 0.52); background-color: var(--surface); background-image: radial-gradient(circle at 50% 16%, rgba(254, 205, 211, 0.65), rgba(254, 249, 195, 0.32) 38%, transparent 66%); }
+[data-theme="dark"] .flame-card-tier-4 { background-color: var(--surface); background-image: radial-gradient(circle at 50% 16%, rgba(14, 165, 233, 0.32), transparent 62%); }
+[data-theme="dark"] .flame-card-tier-5 { background-color: var(--surface); background-image: radial-gradient(circle at 50% 16%, rgba(124, 58, 237, 0.35), transparent 62%); }
+[data-theme="dark"] .flame-card-tier-6 { background-color: var(--surface); background-image: radial-gradient(circle at 50% 16%, rgba(244, 63, 94, 0.34), transparent 64%); }
+
+/* Tiến hóa màu viền nút chuỗi trên thanh Topbar */
+.stat-pill.streak.flame-tier-3 { border-color: rgba(245, 158, 11, 0.5); }
+.stat-pill.streak.flame-tier-4 { border-color: rgba(14, 165, 233, 0.5); background: linear-gradient(135deg, var(--surface) 40%, rgba(224, 242, 254, 0.85) 100%); }
+.stat-pill.streak.flame-tier-4 strong { color: #0284C7; }
+.stat-pill.streak.flame-tier-5 { border-color: rgba(124, 58, 237, 0.5); background: linear-gradient(135deg, var(--surface) 40%, rgba(243, 232, 255, 0.85) 100%); }
+.stat-pill.streak.flame-tier-5 strong { color: #7C3AED; }
+.stat-pill.streak.flame-tier-6 { border-color: rgba(244, 63, 94, 0.55); background: linear-gradient(135deg, rgba(254, 249, 195, 0.7) 0%, rgba(255, 228, 230, 0.85) 100%); }
+.stat-pill.streak.flame-tier-6 strong { color: #BE123C; }
+
+/* Thanh chọn xem trước 6 cấp tiến hóa lửa */
+.flame-evo-progress {
+  width: 100%;
+  margin: 10px 0 8px;
+  text-align: left;
+}
+.flame-tier-strip {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 5px;
+  width: 100%;
+  margin-top: 4px;
+}
+.flame-tier-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 5px 4px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+.flame-tier-chip.unlocked {
+  background: var(--surface);
+  color: var(--text);
+}
+.flame-tier-chip:hover {
+  border-color: var(--navy);
+  transform: translateY(-1px);
+}
+.flame-tier-chip.active {
+  border-color: #EA580C;
+  background: rgba(234, 88, 12, 0.12);
+  color: #C2410C;
+  box-shadow: 0 0 0 2px rgba(234, 88, 12, 0.16);
+}
+[data-theme="dark"] .flame-tier-chip.active {
+  color: #FDBA74;
+}
+
 .flame-spark {
   position: absolute;
   bottom: 34px;
@@ -2851,11 +3005,13 @@ button.stat-pill.streak:hover {
   animation: flameSparkRise 1.5s ease-out infinite;
 }
 .flame-spark.s1 { left: 42%; --sx: -18px; animation-delay: 0s; }
-.flame-spark.s2 { left: 56%; --sx: 16px; animation-delay: 0.28s; width: 5px; height: 5px; background: #FB923C; }
-.flame-spark.s3 { left: 48%; --sx: -8px; animation-delay: 0.55s; width: 7px; height: 7px; }
-.flame-spark.s4 { left: 60%; --sx: 22px; animation-delay: 0.82s; width: 4px; height: 4px; }
-.flame-spark.s5 { left: 38%; --sx: -24px; animation-delay: 1.05s; width: 5px; height: 5px; background: #F59E0B; }
-.flame-spark.s6 { left: 52%; --sx: 10px; animation-delay: 1.25s; width: 4.5px; height: 4.5px; }
+.flame-spark.s2 { left: 56%; --sx: 16px; animation-delay: 0.25s; width: 5px; height: 5px; }
+.flame-spark.s3 { left: 48%; --sx: -8px; animation-delay: 0.5s; width: 7px; height: 7px; }
+.flame-spark.s4 { left: 60%; --sx: 22px; animation-delay: 0.75s; width: 4px; height: 4px; }
+.flame-spark.s5 { left: 38%; --sx: -24px; animation-delay: 0.98s; width: 5px; height: 5px; }
+.flame-spark.s6 { left: 52%; --sx: 10px; animation-delay: 1.2s; width: 4.5px; height: 4.5px; }
+.flame-spark.s7 { left: 30%; --sx: -28px; animation-delay: 0.4s; width: 5px; height: 5px; }
+.flame-spark.s8 { left: 68%; --sx: 28px; animation-delay: 0.88s; width: 5px; height: 5px; }
 
 .daily-flame-count-row {
   display: flex;
@@ -2897,6 +3053,12 @@ button.stat-pill.streak:hover {
 html.fx-off .flame-hero-svg .fl-outer,
 html.fx-off .flame-hero-svg .fl-mid,
 html.fx-off .flame-hero-svg .fl-core,
+html.fx-off .flame-hero-svg .fl-rays,
+html.fx-off .flame-hero-svg .fl-wings,
+html.fx-off .flame-hero-svg .fl-wisp-l,
+html.fx-off .flame-hero-svg .fl-wisp-r,
+html.fx-off .flame-hero-svg .fl-crown,
+html.fx-off .flame-halo-ring,
 html.fx-off .flame-mini-svg .fl-outer,
 html.fx-off .flame-mini-svg .fl-mid,
 html.fx-off .flame-mini-svg .fl-core,

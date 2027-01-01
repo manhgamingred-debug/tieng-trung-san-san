@@ -70,10 +70,18 @@ window.HANYU_UI = (function () {
       const sVal = stats.streak || 0;
       elStreak.textContent = String(sVal);
       const pill = elStreak.closest(".stat-pill.streak");
-      if (pill) pill.classList.toggle("has-streak", sVal > 0);
+      if (pill) {
+        pill.classList.toggle("has-streak", sVal > 0);
+        for (let lv = 1; lv <= 6; lv++) pill.classList.remove("flame-tier-" + lv);
+        if (sVal > 0 && window.HANYU_FX) {
+          const ft = window.HANYU_FX.getFlameTier(sVal);
+          pill.classList.add("flame-tier-" + ft.level);
+          pill.title = `Chuỗi ${sVal} ngày · Cấp ${ft.level}/6: ${ft.name} (Bấm để xem 6 cấp lửa)`;
+        }
+      }
       const sIco = document.getElementById("topStreakIcon");
       if (sIco && window.HANYU_FX) {
-        sIco.innerHTML = sVal > 0 ? window.HANYU_FX.renderMiniFlameSvg(16) : I("flame", 16);
+        sIco.innerHTML = sVal > 0 ? window.HANYU_FX.renderMiniFlameSvg(16, sVal) : I("flame", 16);
       }
     }
     const elToday = document.getElementById("topToday");
@@ -279,15 +287,31 @@ window.HANYU_UI = (function () {
         <!-- Cột phải: Chuỗi ngày học + Sổ lỗi sai + Kết quả gần đây -->
         <div class="dash-col">
           <div class="card streak-dash-card">
-            <div class="card-header" style="margin-bottom:4px; flex-wrap:wrap;">
-              <h3 class="card-title title-with-ico">${window.HANYU_FX ? window.HANYU_FX.renderMiniFlameSvg(18) : I("flame", 17)} Điểm danh giữ lửa</h3>
-              <div class="btn-row" style="gap:6px;">
-                <span class="badge badge-fire">Chuỗi ${stats.streak || 0} ngày</span>
-                <button type="button" class="btn btn-fire-soft btn-sm" id="dashDailyFlameBtn" style="padding:4px 9px; font-size:11.5px;">
-                  ${window.HANYU_FX ? window.HANYU_FX.renderMiniFlameSvg(13) : ""} ${window.HANYU_STORE.hasCheckedInToday() ? "Xem lửa" : "Điểm danh +XP"}
-                </button>
-              </div>
-            </div>
+            ${(() => {
+              const sVal = stats.streak || 0;
+              const ft = window.HANYU_FX ? window.HANYU_FX.getFlameTier(sVal || 1) : { level: 1, name: "Tia Lửa Khởi Đầu", minDays: 1, outer: "#EA580C", mid: "#F59E0B", accent: "#EA580C" };
+              const nextFt = window.HANYU_FX ? window.HANYU_FX.getNextFlameTier(sVal) : null;
+              const evoPct = nextFt ? Math.min(100, Math.max(8, Math.round(((sVal - ft.minDays) / Math.max(1, nextFt.minDays - ft.minDays)) * 100))) : 100;
+              return `
+                <div class="card-header" style="margin-bottom:6px; flex-wrap:wrap;">
+                  <h3 class="card-title title-with-ico">${window.HANYU_FX ? window.HANYU_FX.renderMiniFlameSvg(18, sVal || 1) : I("flame", 17)} Điểm danh giữ lửa</h3>
+                  <div class="btn-row" style="gap:6px;">
+                    <span class="badge badge-fire">Chuỗi ${sVal} ngày</span>
+                    <button type="button" class="btn btn-fire-soft btn-sm" id="dashDailyFlameBtn" style="padding:4px 9px; font-size:11.5px;">
+                      ${window.HANYU_FX ? window.HANYU_FX.renderMiniFlameSvg(13, sVal || 1) : ""} ${window.HANYU_STORE.hasCheckedInToday() ? "6 cấp lửa" : "Điểm danh +XP"}
+                    </button>
+                  </div>
+                </div>
+                <div style="margin-bottom:8px;">
+                  <div style="display:flex; justify-content:space-between; font-size:11.5px; font-weight:700; margin-bottom:4px;">
+                    <span style="color:${ft.accent};">Cấp ${ft.level}/6 · ${ft.name}</span>
+                    <span class="muted-text">${nextFt ? `Còn ${nextFt.minDays - sVal} ngày → ${nextFt.name}` : "Đỉnh cao Phượng Hoàng!"}</span>
+                  </div>
+                  <div class="rank-progress-track">
+                    <div class="rank-progress-fill" style="width:${evoPct}%; background:linear-gradient(90deg, ${ft.outer}, ${ft.mid});"></div>
+                  </div>
+                </div>`;
+            })()}
             <div class="week-streak-row">
               ${(() => {
                 const studied = new Set(stats.studyDates || []);
@@ -304,7 +328,7 @@ window.HANYU_UI = (function () {
                     const isDone = studied.has(key);
                     const isToday = key === todayKey;
                     const dotContent = isDone
-                      ? (window.HANYU_FX ? window.HANYU_FX.renderMiniFlameSvg(15) : "✓")
+                      ? (window.HANYU_FX ? window.HANYU_FX.renderMiniFlameSvg(15, stats.streak || 1) : "✓")
                       : "";
                     return `<div class="week-day-pill ${isDone ? "done" : ""} ${isToday ? "today" : ""}">
                       <span>${lbl}</span>
