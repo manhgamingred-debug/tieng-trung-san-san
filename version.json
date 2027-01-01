@@ -1,6 +1,6 @@
 {
-    "version":  "2027.01.01.1447",
-    "buildTime":  "2027-01-01T14:47:47+07:00",
-    "vocabCount":  241,
-    "notes":  "Nâng cấp 6 cấp tiến hóa ngọn lửa theo độ dài chuỗi ngày (1d -\u003e 3d -\u003e 7d -\u003e 14d Lửa Lam Ngọc -\u003e 30d Lửa Tử Kim -\u003e 60d Phượng Hoàng Bất Diệt)"
+    "version":  "2027.01.01.1459",
+    "buildTime":  "2027-01-01T14:59:59+07:00",
+    "vocabCount":  446,
+    "notes":  "Mở rộng mạnh kho từ vựng lên 446 từ chuẩn HSK 0–3 (+205 từ mới kèm ví dụ song ngữ, Hán–Việt \u0026 +30 hình minh họa SVG mới)"
 }

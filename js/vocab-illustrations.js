@@ -842,50 +842,220 @@ window.HANYU_ILLUST = (function () {
       <line x1="18" y1="45" x2="25" y2="46" stroke="#2B4677" stroke-width="3" stroke-linecap="round"/>
       <line x1="95" y1="46" x2="102" y2="45" stroke="#2B4677" stroke-width="3" stroke-linecap="round"/>
       <path d="M33 41 L38 38 M73 41 L78 38" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/>
-    `)
+    `),
+    "香蕉": wrap("amber", `
+      <path d="M28 58 C44 68 74 58 88 26 C92 36 86 64 62 72 C44 77 30 68 28 58 Z" fill="#FACC15" stroke="#CA8A04" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M85 24 L91 18" stroke="#78350F" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="M40 60 C55 61 73 50 82 33" fill="none" stroke="#FEF08A" stroke-width="2.6" stroke-linecap="round"/>
+    `),
+    "葡萄": wrap("violet", `
+      <path d="M60 14 C64 14 70 18 72 22 C66 24 61 22 60 14 Z" fill="#16A34A"/>
+      <line x1="60" y1="14" x2="60" y2="25" stroke="#78350F" stroke-width="2.8" stroke-linecap="round"/>
+      <circle cx="48" cy="34" r="8.5" fill="#7C3AED"/><circle cx="60" cy="32" r="8.5" fill="#8B5CF6"/><circle cx="72" cy="34" r="8.5" fill="#7C3AED"/>
+      <circle cx="52" cy="46" r="8.5" fill="#6D28D9"/><circle cx="68" cy="46" r="8.5" fill="#8B5CF6"/>
+      <circle cx="60" cy="58" r="8.5" fill="#7C3AED"/><circle cx="60" cy="69" r="7.5" fill="#6D28D9"/>
+    `),
+    "饺子": wrap("peach", `
+      <ellipse cx="60" cy="68" rx="34" ry="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.8"/>
+      <path d="M28 56 C28 32 92 32 92 56 C80 65 40 65 28 56 Z" fill="#FEF3C7" stroke="#D97706" stroke-width="2.2"/>
+      <path d="M35 44 Q42 36 48 41 Q54 34 60 39 Q66 34 72 41 Q78 36 85 44" fill="none" stroke="#D97706" stroke-width="2.2" stroke-linecap="round"/>
+    `),
+    "火锅": wrap("rose", `
+      <path d="M26 42 H94 C94 62 79 72 60 72 C41 72 26 62 26 42 Z" fill="#2B4677"/>
+      <ellipse cx="60" cy="42" rx="34" ry="9" fill="#DC2626"/>
+      <path d="M60 33 C52 38 68 46 60 51 A34 9 0 0 1 60 33 Z" fill="#FEF3C7"/>
+      <path d="M46 24 Q43 18 47 13 M60 22 Q57 15 61 10 M74 24 Q71 18 75 13" stroke="#EA580C" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+      <line x1="20" y1="44" x2="26" y2="44" stroke="#1E293B" stroke-width="4" stroke-linecap="round"/>
+      <line x1="94" y1="44" x2="100" y2="44" stroke="#1E293B" stroke-width="4" stroke-linecap="round"/>
+    `),
+    "巧克力": wrap("amber", `
+      <rect x="34" y="16" width="52" height="58" rx="5" fill="#78350F" stroke="#451A03" stroke-width="2.2"/>
+      <line x1="60" y1="16" x2="60" y2="74" stroke="#451A03" stroke-width="2"/>
+      <line x1="34" y1="35" x2="86" y2="35" stroke="#451A03" stroke-width="2"/>
+      <line x1="34" y1="54" x2="86" y2="54" stroke="#451A03" stroke-width="2"/>
+      <polygon points="34,54 86,44 86,74 34,74" fill="#DC2626"/>
+      <line x1="34" y1="54" x2="86" y2="44" stroke="#FDE047" stroke-width="3"/>
+    `),
+    "裙子": wrap("rose", `
+      <rect x="44" y="20" width="32" height="8" rx="3" fill="#BE123C"/>
+      <path d="M44 28 H76 L92 70 Q76 75 60 70 Q44 75 28 70 Z" fill="#F43F5E" stroke="#BE123C" stroke-width="2"/>
+      <line x1="54" y1="28" x2="48" y2="71" stroke="#FDA4AF" stroke-width="1.8"/>
+      <line x1="66" y1="28" x2="72" y2="71" stroke="#FDA4AF" stroke-width="1.8"/>
+    `),
+    "裤子": wrap("navy", `
+      <path d="M36 18 H84 L88 72 H66 L60 42 L54 72 H32 Z" fill="#2563EB" stroke="#1E3A8A" stroke-width="2.2" stroke-linejoin="round"/>
+      <line x1="36" y1="26" x2="84" y2="26" stroke="#93C5FD" stroke-width="2.2"/>
+    `),
+    "鞋": wrap("teal", `
+      <path d="M24 58 H94 C96 58 96 68 90 68 H26 C22 68 22 60 24 58 Z" fill="#FFFFFF" stroke="#0F766E" stroke-width="2"/>
+      <path d="M26 58 V36 L44 36 C50 44 62 46 74 47 C86 48 92 52 94 58 Z" fill="#0D9488"/>
+      <line x1="52" y1="43" x2="60" y2="49" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
+      <line x1="61" y1="45" x2="69" y2="51" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
+    `),
+    "帽子": wrap("amber", `
+      <path d="M32 52 C32 28 88 28 88 52 Z" fill="#D97706" stroke="#92400E" stroke-width="2.2"/>
+      <rect x="32" y="47" width="56" height="7" fill="#C83E37"/>
+      <ellipse cx="60" cy="56" rx="44" ry="8" fill="#F59E0B" stroke="#92400E" stroke-width="2"/>
+    `),
+    "钥匙": wrap("amber", `
+      <circle cx="40" cy="44" r="15" fill="none" stroke="#D97706" stroke-width="5"/>
+      <circle cx="40" cy="44" r="5" fill="#FFFBEB" stroke="#B45309" stroke-width="2"/>
+      <line x1="55" y1="44" x2="96" y2="44" stroke="#D97706" stroke-width="5" stroke-linecap="round"/>
+      <line x1="80" y1="44" x2="80" y2="56" stroke="#D97706" stroke-width="4.5" stroke-linecap="round"/>
+      <line x1="90" y1="44" x2="90" y2="53" stroke="#D97706" stroke-width="4.5" stroke-linecap="round"/>
+    `),
+    "钱包": wrap("peach", `
+      <rect x="24" y="24" width="72" height="46" rx="8" fill="#B45309" stroke="#78350F" stroke-width="2.2"/>
+      <rect x="68" y="38" width="28" height="18" rx="5" fill="#D97706" stroke="#78350F" stroke-width="2"/>
+      <circle cx="77" cy="47" r="3.2" fill="#FEF08A"/>
+    `),
+    "书包": wrap("indigo", `
+      <path d="M48 22 C48 14 72 14 72 22" fill="none" stroke="#312E81" stroke-width="3.5"/>
+      <rect x="32" y="22" width="56" height="50" rx="12" fill="#4F46E5" stroke="#312E81" stroke-width="2.2"/>
+      <rect x="40" y="44" width="40" height="20" rx="6" fill="#818CF8"/>
+      <line x1="40" y1="36" x2="80" y2="36" stroke="#C7D2FE" stroke-width="2.4" stroke-linecap="round"/>
+    `),
+    "照相机": wrap("navy", `
+      <path d="M44 26 L50 18 H70 L76 26 Z" fill="#1E293B"/>
+      <rect x="24" y="26" width="72" height="44" rx="8" fill="#2B4677" stroke="#1E293B" stroke-width="2.2"/>
+      <circle cx="60" cy="48" r="14" fill="#E0F2FE" stroke="#1E293B" stroke-width="3"/>
+      <circle cx="60" cy="48" r="7" fill="#2563EB"/>
+      <circle cx="83" cy="35" r="3.5" fill="#FDE047"/>
+    `),
+    "耳机": wrap("violet", `
+      <path d="M32 52 V44 A28 28 0 0 1 88 44 V52" fill="none" stroke="#4F46E5" stroke-width="5.5" stroke-linecap="round"/>
+      <rect x="24" y="46" width="14" height="24" rx="6" fill="#7C3AED"/>
+      <rect x="82" y="46" width="14" height="24" rx="6" fill="#7C3AED"/>
+    `),
+    "礼物": wrap("rose", `
+      <rect x="30" y="34" width="60" height="38" rx="5" fill="#F43F5E"/>
+      <rect x="26" y="26" width="68" height="12" rx="4" fill="#E11D48"/>
+      <rect x="55" y="26" width="10" height="46" fill="#FDE047"/>
+      <path d="M60 26 C50 12 38 18 46 26 Z M60 26 C70 12 82 18 74 26 Z" fill="#FACC15"/>
+    `),
+    "信": wrap("sky", `
+      <rect x="22" y="22" width="76" height="48" rx="6" fill="#FFFFFF" stroke="#2563EB" stroke-width="2.4"/>
+      <polyline points="24,24 60,50 96,24" fill="none" stroke="#2563EB" stroke-width="2.4" stroke-linejoin="round"/>
+      <circle cx="60" cy="48" r="5" fill="#C83E37"/>
+    `),
+    "床": wrap("indigo", `
+      <rect x="22" y="24" width="10" height="48" rx="3" fill="#78350F"/>
+      <rect x="88" y="42" width="10" height="30" rx="3" fill="#78350F"/>
+      <rect x="32" y="46" width="56" height="14" rx="4" fill="#4F46E5"/>
+      <rect x="34" y="36" width="20" height="10" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.6"/>
+      <rect x="22" y="58" width="76" height="8" rx="2" fill="#92400E"/>
+    `),
+    "窗户": wrap("sky", `
+      <rect x="28" y="16" width="64" height="56" rx="5" fill="#BAE6FD" stroke="#2B4677" stroke-width="3"/>
+      <line x1="60" y1="16" x2="60" y2="72" stroke="#2B4677" stroke-width="2.8"/>
+      <line x1="28" y1="44" x2="92" y2="44" stroke="#2B4677" stroke-width="2.8"/>
+      <circle cx="44" cy="30" r="5" fill="#FDE047"/>
+    `),
+    "灯": wrap("amber", `
+      <line x1="60" y1="10" x2="60" y2="26" stroke="#475569" stroke-width="2.6"/>
+      <path d="M38 48 L46 26 H74 L82 48 Z" fill="#F59E0B" stroke="#B45309" stroke-width="2"/>
+      <circle cx="60" cy="52" r="7" fill="#FEF08A"/>
+      <path d="M44 60 L38 72 M60 62 V74 M76 60 L82 72" stroke="#F59E0B" stroke-width="2.4" stroke-linecap="round" opacity="0.75"/>
+    `),
+    "云": wrap("sky", `
+      <path d="M32 60 H88 C95 60 100 54 100 47 C100 40 94 35 86 35 C84 25 75 19 64 20 C55 20 48 26 45 34 C35 33 26 39 26 49 C24 54 27 60 32 60 Z" fill="#FFFFFF" stroke="#60A5FA" stroke-width="2.4"/>
+    `),
+    "刮风": wrap("teal", `
+      <path d="M22 34 H72 C80 34 84 29 84 24 C84 19 79 16 74 18" fill="none" stroke="#0D9488" stroke-width="3.6" stroke-linecap="round"/>
+      <path d="M18 48 H88 C96 48 100 43 100 38 C100 33 95 30 90 32" fill="none" stroke="#0284C7" stroke-width="3.6" stroke-linecap="round"/>
+      <path d="M28 62 H68 C74 62 78 66 78 70 C78 74 73 76 69 74" fill="none" stroke="#0D9488" stroke-width="3.4" stroke-linecap="round"/>
+    `),
+    "海": wrap("sky", `
+      <circle cx="84" cy="24" r="10" fill="#FBBF24"/>
+      <path d="M14 52 Q30 42 46 52 T78 52 T108 52 V76 H14 Z" fill="#0284C7"/>
+      <path d="M14 64 Q30 55 46 64 T78 64 T108 64 V78 H14 Z" fill="#0EA5E9"/>
+    `),
+    "桥": wrap("navy", `
+      <line x1="16" y1="48" x2="104" y2="48" stroke="#2B4677" stroke-width="4" stroke-linecap="round"/>
+      <path d="M22 48 Q60 16 98 48" fill="none" stroke="#C83E37" stroke-width="3.5"/>
+      <line x1="40" y1="36" x2="40" y2="48" stroke="#C83E37" stroke-width="2"/>
+      <line x1="60" y1="32" x2="60" y2="48" stroke="#C83E37" stroke-width="2"/>
+      <line x1="80" y1="36" x2="80" y2="48" stroke="#C83E37" stroke-width="2"/>
+      <path d="M18 62 Q38 56 58 62 T102 62" stroke="#38BDF8" stroke-width="3" fill="none"/>
+    `),
+    "画画": wrap("violet", `
+      <path d="M60 18 C38 18 24 32 24 48 C24 64 38 72 52 72 C58 72 62 67 60 62 C58 58 61 54 66 54 H76 C88 54 96 46 96 36 C96 24 80 18 60 18 Z" fill="#FEF3C7" stroke="#B45309" stroke-width="2.2"/>
+      <circle cx="42" cy="40" r="5" fill="#DC2626"/><circle cx="56" cy="32" r="5" fill="#2563EB"/>
+      <circle cx="72" cy="34" r="5" fill="#16A34A"/><circle cx="42" cy="54" r="5" fill="#7C3AED"/>
+    `),
+    "毕业": wrap("navy", `
+      <polygon points="60,20 98,36 60,52 22,36" fill="#2B4677"/>
+      <path d="M36 44 V60 C36 66 84 66 84 60 V44" fill="#1E3359"/>
+      <line x1="92" y1="38" x2="92" y2="62" stroke="#F59E0B" stroke-width="2.6"/>
+      <circle cx="92" cy="64" r="4" fill="#F59E0B"/>
+    `),
+    "生气": wrap("rose", `
+      <circle cx="60" cy="46" r="24" fill="#FCA5A5" stroke="#DC2626" stroke-width="2.2"/>
+      <line x1="45" y1="36" x2="55" y2="41" stroke="#7F1D1D" stroke-width="2.6" stroke-linecap="round"/>
+      <line x1="75" y1="36" x2="65" y2="41" stroke="#7F1D1D" stroke-width="2.6" stroke-linecap="round"/>
+      <circle cx="51" cy="44" r="2.6" fill="#7F1D1D"/><circle cx="69" cy="44" r="2.6" fill="#7F1D1D"/>
+      <path d="M49 58 Q60 50 71 58" fill="none" stroke="#7F1D1D" stroke-width="2.6" stroke-linecap="round"/>
+    `),
+    "颜色": wrap("indigo", `
+      <circle cx="46" cy="38" r="15" fill="#EF4444" opacity="0.85"/>
+      <circle cx="74" cy="38" r="15" fill="#3B82F6" opacity="0.85"/>
+      <circle cx="60" cy="56" r="15" fill="#22C55E" opacity="0.85"/>
+    `),
+    "红": wrap("rose", `<circle cx="60" cy="44" r="24" fill="#DC2626"/><text x="60" y="52" text-anchor="middle" font-size="22" font-weight="700" fill="#FFFFFF" font-family="serif">红</text>`),
+    "白": wrap("navy", `<circle cx="60" cy="44" r="24" fill="#FFFFFF" stroke="#94A3B8" stroke-width="2.5"/><text x="60" y="52" text-anchor="middle" font-size="22" font-weight="700" fill="#334155" font-family="serif">白</text>`),
+    "黑": wrap("navy", `<circle cx="60" cy="44" r="24" fill="#1E293B"/><text x="60" y="52" text-anchor="middle" font-size="22" font-weight="700" fill="#FFFFFF" font-family="serif">黑</text>`),
+    "蓝": wrap("sky", `<circle cx="60" cy="44" r="24" fill="#2563EB"/><text x="60" y="52" text-anchor="middle" font-size="22" font-weight="700" fill="#FFFFFF" font-family="serif">蓝</text>`),
+    "绿": wrap("jade", `<circle cx="60" cy="44" r="24" fill="#16A34A"/><text x="60" y="52" text-anchor="middle" font-size="22" font-weight="700" fill="#FFFFFF" font-family="serif">绿</text>`),
+    "黄": wrap("amber", `<circle cx="60" cy="44" r="24" fill="#FACC15" stroke="#CA8A04" stroke-width="2"/><text x="60" y="52" text-anchor="middle" font-size="22" font-weight="700" fill="#78350F" font-family="serif">黄</text>`)
   };
 
   // Ánh xạ các từ đồng nghĩa / cùng nhóm về bộ minh họa trực quan tương ứng
   const ALIASES = {
-    "碗": "米饭",
-    "日": "太阳", "晴": "太阳", "明": "太阳",
-    "月": "月亮",
-    "冬天": "下雪",
-    "春天": "花",
+    "碗": "米饭", "早饭": "米饭", "午饭": "米饭", "晚饭": "米饭", "汤": "米饭", "饿": "米饭",
+    "包子": "吃", "羊肉": "菜", "糖": "巧克力", "甜": "西瓜", "辣": "火锅", "新鲜": "水果",
+    "渴": "喝",
+    "日": "太阳", "晴": "太阳", "明": "太阳", "早上": "太阳",
+    "月": "月亮", "晚上": "月亮",
+    "冬天": "下雪", "季节": "春天",
+    "春天": "花", "草": "树",
     "天气": "阴",
     "爬山": "山",
     "木": "树",
     "旅游": "机场", "飞机": "机场",
-    "教室": "学校", "学生": "学校", "课": "学校", "考试": "学校",
-    "图书馆": "书", "学习": "书", "汉语": "书", "读": "书", "写": "书", "复习": "书", "练习": "书", "问题": "书", "懂": "书", "记得": "书", "词典": "书",
-    "超市": "商店",
-    "生病": "药", "健康": "医院",
-    "打电话": "手机",
-    "现在": "手表", "分钟": "手表",
-    "穿": "衣服",
+    "火车": "火车站", "路": "地图", "街道": "地图", "城市": "公司", "宾馆": "房间", "家": "房间", "厨房": "房间", "电梯": "公司",
+    "教室": "学校", "学生": "学校", "课": "学校", "考试": "学校", "黑板": "学校", "数学": "学校", "成绩": "学校",
+    "图书馆": "书", "学习": "书", "汉语": "书", "读": "书", "写": "书", "复习": "书", "练习": "书", "问题": "书", "懂": "书", "记得": "书", "词典": "书", "字": "书", "作业": "书", "故事": "书", "历史": "书", "新闻": "报纸",
+    "超市": "商店", "东西": "商店", "卖": "钱", "块": "钱",
+    "生病": "药", "感冒": "药", "发烧": "热", "健康": "医院", "洗手间": "洗澡",
+    "打电话": "手机", "喂": "手机", "上网": "电脑",
+    "照片": "照相机", "拍照": "照相机",
+    "现在": "手表", "分钟": "手表", "小时": "手表", "时间": "手表", "点": "手表",
+    "穿": "衣服", "起床": "床",
     "多少钱": "钱", "买": "钱", "贵": "钱", "便宜": "钱",
-    "运动": "跑步",
+    "运动": "跑步", "锻炼": "跑步", "走": "跑步", "玩": "踢足球",
     "听": "唱歌", "音乐": "唱歌",
-    "休息": "睡觉",
-    "洗": "洗澡", "干净": "洗澡",
-    "看": "眼睛", "清楚": "眼睛",
+    "休息": "睡觉", "累": "睡觉",
+    "洗": "洗澡", "干净": "洗澡", "打扫": "洗澡",
+    "看": "眼睛", "看见": "眼睛", "清楚": "眼睛",
     "坐": "椅子",
     "住": "房间", "回": "房间",
     "北京": "中国", "文化": "中国",
-    "工作": "公司", "忙": "公司",
-    "谢谢": "你好", "不客气": "你好", "对不起": "你好", "再见": "你好", "告诉": "你好",
-    "喜欢": "爱", "关心": "爱", "照顾": "爱", "帮助": "爱", "热情": "爱",
-    "快乐": "高兴", "笑": "高兴", "好": "高兴", "满意": "高兴", "漂亮": "花",
-    "担心": "难过",
-    "同学": "朋友", "认识": "朋友", "相信": "朋友", "同意": "朋友",
-    "儿子": "爸爸", "先生": "爸爸", "人": "朋友",
-    "女儿": "妈妈"
+    "工作": "公司", "忙": "公司", "上班": "公司", "下班": "公司",
+    "谢谢": "你好", "不客气": "你好", "对不起": "你好", "没关系": "你好", "再见": "你好", "告诉": "你好", "说": "你好", "问": "你好", "回答": "你好", "介绍": "你好", "聊天": "你好", "欢迎": "你好", "请": "你好", "叫": "你好",
+    "喜欢": "爱", "关心": "爱", "照顾": "爱", "帮助": "爱", "热情": "爱", "结婚": "爱", "可爱": "爱",
+    "快乐": "高兴", "笑": "高兴", "好": "高兴", "满意": "高兴", "漂亮": "花", "生日": "蛋糕", "舒服": "高兴", "成功": "高兴",
+    "担心": "难过", "哭": "难过", "害怕": "难过", "紧张": "难过",
+    "同学": "朋友", "认识": "朋友", "相信": "朋友", "同意": "朋友", "大家": "朋友", "见面": "朋友", "礼貌": "朋友", "我们": "朋友", "孩子": "朋友", "服务员": "朋友",
+    "儿子": "爸爸", "先生": "爸爸", "人": "朋友", "哥哥": "爸爸", "弟弟": "爸爸", "爷爷": "爸爸", "丈夫": "爸爸", "他": "爸爸",
+    "女儿": "妈妈", "小姐": "妈妈", "姐姐": "妈妈", "妹妹": "妈妈", "奶奶": "妈妈", "妻子": "妈妈", "她": "妈妈",
+    "发现": "聪明", "办法": "聪明", "经验": "聪明", "计划": "聪明", "保护": "环境"
   };
 
-  // Số đếm (0-10) kiểu con dấu triện đỏ thanh lịch + số Ả Rập
+  // Số đếm kiểu con dấu triện đỏ thanh lịch + số Ả Rập
   const NUM_MAP = {
-    "零": "0", "一": "1", "二": "2", "三": "3", "四": "4",
-    "五": "5", "六": "6", "七": "7", "八": "8", "九": "9", "十": "10"
+    "零": "0", "一": "1", "二": "2", "两": "2", "三": "3", "四": "4",
+    "五": "5", "六": "6", "七": "7", "八": "8", "九": "9", "十": "10",
+    "百": "100", "千": "1K", "万": "1W"
   };
 
   function renderNumberArt(hanzi, digit) {
