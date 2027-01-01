@@ -2075,9 +2075,10 @@ button {
 .hm-cell.hm-today { box-shadow: 0 0 0 1.5px var(--accent); }
 
 /* ==========================================================================
-   KHO TỪ VỰNG MINH HỌA & HÌNH ẢNH VECTOR SVG
+   KHO TỪ VỰNG MINH HỌA — ẢNH THẬT CHÂN THỰC & ĐỒ HỌA NỔI KHỐI 3D
    ========================================================================== */
 .vocab-illust-box {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -2090,21 +2091,53 @@ button {
   height: 100%;
   display: block;
 }
+.vocab-illust-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.vocab-illust-box.is-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    rgba(15, 23, 42, 0.16) 0%,
+    rgba(15, 23, 42, 0) 28%,
+    rgba(15, 23, 42, 0) 70%,
+    rgba(15, 23, 42, 0.18) 100%
+  );
+}
+.vocab-visual-card:hover .vocab-illust-photo {
+  transform: scale(1.045);
+}
+.dict-illust-trigger:hover .vocab-illust-photo,
+.vocab-list-thumb:hover .vocab-illust-photo {
+  transform: scale(1.05);
+}
+html.fx-off .vocab-illust-photo {
+  transition: none !important;
+  transform: none !important;
+}
 .illust-card-banner {
   width: 100%;
-  height: 132px;
+  height: 158px;
   border-radius: 0;
 }
 .illust-card-banner .vocab-illust-svg {
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: cover;
 }
 .illust-dict {
-  width: 118px;
-  height: 86px;
+  width: 132px;
+  height: 96px;
   border: 1px solid var(--border);
-  box-shadow: var(--shadow-sm);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.1);
   flex-shrink: 0;
 }
 .dict-head-row {
@@ -2120,9 +2153,10 @@ button {
 .dict-illust-trigger:hover { transform: scale(1.03); }
 
 .illust-fc {
-  width: 112px;
-  height: 82px;
+  width: 134px;
+  height: 98px;
   border: 1px solid var(--border);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.1);
   flex-shrink: 0;
 }
 .fc-back-hero {
@@ -2134,27 +2168,32 @@ button {
   width: 100%;
 }
 .illust-modal {
-  width: 140px;
-  height: 102px;
+  width: 168px;
+  height: 122px;
   border: 1px solid var(--border);
-  box-shadow: var(--shadow-sm);
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
 }
 .illust-quiz {
-  width: 128px;
-  height: 94px;
+  width: 156px;
+  height: 114px;
   border: 1px solid var(--border);
-  box-shadow: var(--shadow-sm);
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
 }
 .illust-thumb {
-  width: 78px;
-  height: 58px;
+  width: 86px;
+  height: 64px;
   border: 1px solid var(--border);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
 }
 .illust-mini {
-  width: 52px;
-  height: 38px;
+  width: 56px;
+  height: 41px;
   border: 1px solid var(--border);
   border-radius: 8px;
+}
+.illust-mini.is-photo::after,
+.illust-thumb.is-photo::after {
+  background: none;
 }
 
 .vocab-toolbar {
@@ -2198,7 +2237,9 @@ button {
   top: 9px;
   left: 9px;
   z-index: 2;
-  backdrop-filter: blur(6px);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.18);
 }
 .vocab-media-pos {
   position: absolute;
@@ -2207,34 +2248,45 @@ button {
   z-index: 2;
   font-size: 11px;
   font-weight: 700;
-  color: var(--text-muted);
-  background: rgba(255, 255, 255, 0.88);
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   padding: 2px 8px;
   border-radius: 99px;
-  border: 1px solid var(--border);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.16);
 }
 [data-theme="dark"] .vocab-media-pos {
-  background: rgba(23, 28, 39, 0.86);
+  background: rgba(23, 28, 39, 0.88);
+  border-color: rgba(255, 255, 255, 0.14);
 }
 .vocab-media-audio {
   position: absolute;
-  bottom: 8px;
-  right: 8px;
+  bottom: 9px;
+  right: 9px;
   z-index: 2;
-  width: 30px;
-  height: 30px;
+  width: 32px;
+  height: 32px;
   padding: 0;
   margin: 0;
   line-height: 0;
   border-radius: 50%;
-  border: 1px solid var(--border);
-  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   color: var(--navy);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  box-shadow: var(--shadow-sm);
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.22);
+}
+[data-theme="dark"] .vocab-media-audio {
+  background: rgba(23, 28, 39, 0.9);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: #E2E8F0;
 }
 .vocab-media-audio:hover {
   background: var(--navy);
@@ -2364,6 +2416,7 @@ button {
 }
 @media (max-width: 640px) {
   .vocab-card-grid { grid-template-columns: 1fr; }
+  .illust-card-banner { height: 178px; }
   .dict-head-row { flex-direction: column; gap: 10px; }
   .vocab-list-item { flex-wrap: wrap; }
   .fc-back-hero { flex-direction: column; gap: 8px; }

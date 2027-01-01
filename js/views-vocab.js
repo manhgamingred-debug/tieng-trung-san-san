@@ -219,7 +219,7 @@ window.HANYU_VOCAB_VIEW = (function () {
       <div class="page-header">
         <div>
           <h2 class="title-with-ico">${I("bookOpen", 24)} Kho Từ Vựng Minh Họa (${all.length} từ)</h2>
-          <p>Học từ vựng trực quan bằng hình ảnh minh họa, âm Hán–Việt, câu ví dụ thực tế và phát âm chuẩn HSK 1 · HSK 2 · HSK 3.</p>
+          <p>Học từ vựng trực quan bằng ảnh thật sinh động, đồ họa nổi khối sắc nét, âm Hán–Việt, câu ví dụ thực tế và phát âm chuẩn HSK 1 · HSK 2 · HSK 3.</p>
         </div>
         <div class="btn-row">
           <button class="btn btn-primary btn-sm" id="btnVocabQuizFiltered" ${items.length < 2 ? "disabled" : ""}>${I("clipboard", 15)} Trắc nghiệm (${items.length} từ)</button>
